@@ -2,7 +2,7 @@ name: shorts
 
 on:
   schedule:
-    - cron: '25 * * * *'   # hourly, utc
+    - cron: '17 * * * *'   # hourly at :17 utc
   workflow_dispatch:
 
 permissions:
