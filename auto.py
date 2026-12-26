@@ -55,6 +55,7 @@ def unusual():
     return out
 
 CUR_CAT = ''
+SPICY = re.compile(r'\b(secret\w*|joke\w*|accident\w*|banned|illegal|forbidden|first|only|never|nobody|everyone|mystery|mysterious|hidden|cursed|curse|lied|lie|fake|hoax|world.s|record|biggest|largest|oldest|richest)\b', re.I)
 BAD_TITLE = re.compile(r'death|dead|killed|kill|murder|crime|disaster|war crime|conspirac|insemination|sexual|mating|genital|penis|vagin|breast|orgasm|fetish|erotic|nude|brothel|drug|alcohol|beer|wine|cannabis|suicide|torture', re.I)
 
 def seeds():
@@ -193,7 +194,7 @@ def tidy(s):
     s['quiz_options'], s['quiz_answer'] = [str(x) for x in o], a
     return s
 
-VERIFY = '''You are a strict fact checker. For each numbered STATEMENT, answer true only if the SOURCE text clearly supports it. If the SOURCE does not say it, or says something different, answer false.
+VERIFY = '''You are a strict fact checker. For each numbered STATEMENT, answer true only if the SOURCE text clearly supports it. If the SOURCE does not say it, or says something different, answer false. Also answer false if the statement adds details the SOURCE does not state, such as a motive, secrecy, a joke, an accident, or words like first, only or never.
 Return JSON: {{"results": [true or false for each statement, in order]}}
 
 SOURCE:
@@ -205,7 +206,7 @@ STATEMENTS:
 def verify(s, text):
     # 2nd pass: llm checks each claim against source at temp 0
     ans = s['quiz_options'][s['quiz_answer']]
-    claims = [s['hook'], *s['beats'], f"The answer to \"{s['quiz_question']}\" is: {ans}", s['reveal']]
+    claims = [s['title'], s['hook'], *s['beats'], f"The answer to \"{s['quiz_question']}\" is: {ans}", s['reveal']]
     stmts = '\n'.join(f'{i + 1}. {c}' for i, c in enumerate(claims))
     r = requests.post(OLLAMA, json=dict(model=MODEL, prompt=VERIFY.format(text=text[:6000], stmts=stmts), format='json',
                                         stream=False, options=dict(temperature=0, num_ctx=8192)), timeout=600)
@@ -222,6 +223,10 @@ def check(s, text):
     s = tidy(s)
     if len(s['beats']) < 3 or len(s['quiz_options']) != 2 or s['quiz_answer'] not in (0, 1): return 'bad shape'
     allt = ' '.join([s['hook'], *s['beats'], s['quiz_question'], *s['quiz_options'], s['reveal']])
+    tl = text.lower()
+    for w in SPICY.findall(allt + ' ' + s['title']):   # attention words only if the source uses them
+        stem = re.sub(r'(ly|ed|ing|s)$', '', w.lower())
+        if not re.search(r'\b' + re.escape(stem) + r'(s|ed|ly|ing|ies)?\b', tl): return f'embellished: "{w}" not in source'
     if BLOCK.search(allt): return 'blocked word'
     if HYPE.search(allt + ' ' + s['title']): return 'hype wording'
     sents = re.split(r'(?<=[.!?])\s+', text)
