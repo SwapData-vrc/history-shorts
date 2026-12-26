@@ -1,0 +1,168 @@
+{
+  "title": "The Song That Started as a Joke #shorts",
+  "description": "James Lord Pierpont copyrighted 'The One Horse Open Sleigh' in 1857. The song was inspired by local sleigh races in Massachusetts. Astronauts played 'Jingle Bells' from space in 1965.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "music",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Pierpont Jingle Bells Savannah.jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Schirra and Stafford Suit-Up - GPN-2000-001478.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "A song about sleigh bells was secretly created to make money.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1857,
+      "stamp": "1857"
+    },
+    {
+      "text": "[y:James Lord Pierpont copyrighted 'The One Horse Open Sleigh'] in [r:1857].",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1857
+    },
+    {
+      "text": "The song was inspired by [y:local sleigh races in Massachusetts].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1857
+    },
+    {
+      "text": "Astronauts played 'Jingle Bells' from space in [r:1965].",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1965
+    },
+    {
+      "text": "Quick guess: When was 'The One Horse Open Sleigh' first copyrighted?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1860",
+          "1857"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 1965
+    },
+    {
+      "text": "The song was first copyrighted in [g:1857].",
+      "media": "m1",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1860",
+          "1857"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 1965
+    }
+  ],
+  "sources": [
+    "Jingle Bells — Wikipedia: https://en.wikipedia.org/wiki/Jingle_Bells"
+  ]
+}
