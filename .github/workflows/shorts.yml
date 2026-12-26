@@ -13,13 +13,12 @@ permissions:
   contents: write
   actions: write   # self-dispatch backup
 
-concurrency:
-  group: shorts-v2   # long-form lives in long.yml, never blocks shorts
-  cancel-in-progress: false
-
 jobs:
   run:
     runs-on: ubuntu-latest
+    concurrency:
+      group: shorts-v2   # one maker at a time. long-form lives in long.yml
+      cancel-in-progress: false
     timeout-minutes: 330   # long-form episodes render ~1-3h on cpu
     env:
       OLLAMA_MODELS: /home/runner/.ollama/models
@@ -106,13 +105,22 @@ jobs:
         if: failure()
         run: tail -50 /tmp/ollama.log || true
 
-      # main timer: github cron is unreliable here (fired once in 12h). every run queues the next one ~30 min out.
-      # gate step makes extra runs cheap no-ops; concurrency group keeps at most 1 pending -> chains can't pile up.
+  # main timer: github cron is unreliable here. auto runs queue the next one ~30 min after they started.
+  # own job so the wait doesn't hold the maker queue (forced extras can start right away);
+  # cancel-in-progress -> only the newest timer survives, chains can't multiply. forced runs don't start one.
+  timer:
+    needs: run
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.mode == '' || inputs.mode == 'auto') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: shorts-timer
+      cancel-in-progress: true
+    steps:
       - name: queue next run
-        if: success() || failure()   # not on cancel -> a cancelled run doesn't respawn
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          wait=$(( 1800 - ($(date +%s) - START) ))
+          start=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json createdAt -q '.createdAt | fromdateiso8601')
+          wait=$(( 1800 - ($(date +%s) - start) ))
           if [ $wait -gt 0 ]; then echo "sleep $wait s"; sleep $wait; fi
           gh workflow run shorts.yml -R "$GITHUB_REPOSITORY" --ref master
