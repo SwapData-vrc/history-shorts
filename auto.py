@@ -79,11 +79,11 @@ Plain wording, short sentences, like a person telling a friend a surprising fact
 Return JSON with these keys:
 "title": video title under 60 characters, no emojis
 "hook": the single most surprising fact, max 12 words. This is the first line viewers see.
-"beats": list of exactly 3 short sentences (max 18 words each) that explain the story in order
-"quiz_question": a question about a fact in the SOURCE, max 10 words
+"beats": list of exactly 3 short sentences (max 12 words each) that explain the story in order. Do not repeat the hook.
+"quiz_question": a question about a fact in the SOURCE, max 8 words
 "quiz_options": list of 2 short answers, each max 12 characters, one correct
 "quiz_answer": 0 or 1, index of the correct option
-"reveal": one sentence (max 16 words) that states the correct answer and why
+"reveal": one sentence (max 12 words) that states the correct answer
 "key_phrases": list of 3-5 short phrases copied exactly from your beats to highlight
 "footage_query": 2-4 words to search a film archive for footage of this subject
 
@@ -190,6 +190,7 @@ def check(s, text):
         return f'answer not in source: {ans}'
     if any(len(o) > 18 for o in s['quiz_options']): return 'option too long'
     if len(s['hook'].split()) > 14: return 'hook too long'
+    if sum(len(b.split()) for b in s['beats']) > 45 or len(s['reveal'].split()) > 18: return 'too long'
     # reveal must name the option marked correct
     rv, o = s['reveal'].lower(), [x.lower() for x in s['quiz_options']]
     a = s['quiz_answer']
