@@ -91,6 +91,7 @@ def views(titles):
     cp.write_text(json.dumps(c))
     return {t: c.get(t, [0])[0] for t in titles}
 
+FOCUS = ['internet', 'gaming', 'pop culture']
 TOPIC_CAT = {}
 TAGS = {'internet': '#internethistory #memes #history', 'gaming': '#gaming #retrogaming #gaminghistory',
         'pop culture': '#popculture #history #facts', 'famous events': '#history #historyfacts #facts',
@@ -104,14 +105,13 @@ def pick(n, cat=None):
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
     cats = seeds()
     cats['niche'] = cats.get('niche', []) + [t for t in unusual() if not BLOCK.search(t) and not BAD_TITLE.search(t)]
-    order = ['internet', 'gaming', 'pop culture', 'famous events', 'niche', 'film', 'music', 'history', 'human impact']
-    order = [c for c in order if c in cats] + [c for c in cats if c not in order]
+    order = [c for c in FOCUS if c in cats]   # only what the audience showed up for (was all 9 categories)
     global CUR_CAT
     why = 'given'
     if not cat: cat, why = stats.pick_cat(order)
     CUR_CAT = cat
     out = []
-    win = stats.winners()
+    win = [w for w in stats.winners() if w['cat'] in FOCUS] or stats.winners()
     if win and random.random() < .65:   # adapt: topics like what already got views
         w = random.choice(win)
         rel = [t for t in stats.related(w['topic']) if t not in done]

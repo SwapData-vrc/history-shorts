@@ -57,7 +57,7 @@ def upload_next():
     mp4 = vids[0]; txt = mp4.with_suffix('.txt'); title, desc, _ = meta(txt)
     yt = build('youtube', 'v3', credentials=creds())
     body = dict(snippet=dict(title=title[:100], description=desc[:5000], categoryId='27',
-                             tags=['history', 'shorts']),
+                             tags=['history', 'shorts'] if '#shorts' in title else ['history', 'documentary']),
                 status=dict(privacyStatus='public', selfDeclaredMadeForKids=False,
                             containsSyntheticMedia=False))  # generic tts narrator, no real person/event faked -> no label (user choice)
     from googleapiclient.errors import HttpError
@@ -78,6 +78,15 @@ def upload_next():
     PUB.mkdir(exist_ok=True)
     for f in (mp4, txt): shutil.move(str(f), PUB / f.name)
     return resp['id'], title
+
+def set_thumb(vid, path):
+    # custom thumbnails need a phone-verified channel -> failure is fine
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    try:
+        build('youtube', 'v3', credentials=creds()).thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(path), mimetype='image/jpeg')).execute()
+        log(f'thumbnail set for {vid}')
+    except Exception as e: log(f'thumbnail not set ({str(e)[:80]})')
 
 def status():
     for d in (Q, MAN, PUB):

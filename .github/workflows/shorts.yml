@@ -16,7 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330   # long-form episodes render ~1-3h on cpu
     env:
       OLLAMA_MODELS: /home/runner/.ollama/models
       PYTHONIOENCODING: utf-8
@@ -55,7 +55,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
           ollama pull gemma3:4b
 
-      - name: make + upload (short, or meme comp every 8h)
+      - name: make + upload (short, or long-form when due)
         if: steps.gate.outputs.go == 'true'
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/meme_done.txt topics/meme_last.txt topics/quota_hit.txt; do
+          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/meme_done.txt topics/meme_last.txt topics/quota_hit.txt topics/long_last.json topics/show_done.txt; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if ! git diff --cached --quiet; then

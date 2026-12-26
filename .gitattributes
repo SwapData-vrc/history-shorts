@@ -1,3 +1,4 @@
 topics/posted.tsv merge=union
 topics/auto_done.txt merge=union
 topics/meme_done.txt merge=union
+topics/show_done.txt merge=union

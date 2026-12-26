@@ -75,14 +75,14 @@ def one(title):
     (src_d, path), = imgs
     return dict(caption=cap, fact=fact, title=title, src=src_d, path=path)
 
-def topics():
+def topics(k=60):
     # popular seed topics across categories, best categories (by our views) weighted up
     import stats
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
     cats = auto.seeds()
     w = stats.cat_weights(list(cats))
     pool = [(t, c) for c, ts in cats.items() for t in ts if t not in done]
-    pool = random.sample(pool, min(60, len(pool)))   # pageview lookups are slow, sample first
+    pool = random.sample(pool, min(k, len(pool)))   # pageview lookups are slow, sample first
     v = auto.views([t for t, _ in pool])
     return [t for t, c in sorted(pool, key=lambda x: -(v[x[0]] + 1) * w.get(x[1], 1) * random.uniform(.3, 1.7))]
 
@@ -120,5 +120,46 @@ def make(max_tries=16):
         for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)
         raise
 
+def collect(n, max_tries):
+    got = []
+    for t in topics(max_tries)[:max_tries]:
+        if len(got) >= n: break
+        print('  meme ->', t, flush=True)
+        try: m = one(t)
+        except Exception as e: print('  fail', str(e)[:80]); m = None
+        with DONE.open('a', encoding='utf-8') as f: f.write(t + chr(10))
+        if m: got.append(m); print('    ok:', m['caption'])
+        time.sleep(2)
+    return got
+
+def make_long(n=30, max_tries=75, min_ok=18):
+    # 16:9 compilation, ~4-6 min. rounds of 10, each meme read out
+    from engine.longform import render_long
+    got = collect(n, max_tries)
+    if len(got) < min_ok: return print(f'  only {len(got)} memes, skip long comp')
+    try: requests.post(auto.OLLAMA, json=dict(model=auto.MODEL, keep_alive=0), timeout=30)
+    except Exception: pass
+    stamp = time.strftime('%Y%m%d')
+    vol = len(list((ROOT / 'topics' / 'auto').glob('longmemes-*.json'))) + 1
+    segs = [{'type': 'card', 'text': f'{len(got)} history memes', 'sub': 'EVERY ONE IS TRUE',
+             'say': f'{len(got)} history memes, and every single one is based on a real fact.'}]
+    for i, m in enumerate(got):
+        if i % 10 == 0 and i: segs.append({'type': 'card', 'text': f'Round {i // 10 + 1}', 'sub': 'KEEP GOING'})
+        segs.append({'type': 'meme', 'text': m['caption'], 'media': f'm{i}'})
+    segs.append({'type': 'card', 'text': 'Which one got you?', 'sub': 'PAST TENSE', 'say': 'Which one got you? Tell me in the comments, and subscribe for more.'})
+    T = {'title': f'{len(got)} History Memes That Are Actually True (Vol. {vol})', 'kind': 'memes', 'category': 'memes',
+         'thumb': f'{len(got)} TRUE HISTORY MEMES', 'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+10%',
+         'music_track': random.choice(UPBEAT), 'media': {f'm{i}': dict(m['src']) for i, m in enumerate(got)}, 'segs': segs,
+         'description': 'The real fact behind each meme:' + chr(10) + chr(10).join(f'{i + 1}. {m["fact"]}' for i, m in enumerate(got)) + chr(10) * 2 + '#memes #history #historymemes',
+         'sources': [f"{m['title']} — Wikipedia: https://en.wikipedia.org/wiki/{m['title'].replace(' ', '_')}" for m in got]}
+    p = ROOT / 'topics' / 'auto' / f'longmemes-{stamp}.json'; p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(T, indent=1, ensure_ascii=False), encoding='utf-8')
+    print('  long memes ->', p.name, flush=True)
+    try: return render_long(str(p))
+    except BaseException:
+        for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)
+        raise
+
 if __name__ == '__main__':
-    print(make())
+    import sys
+    print(make_long() if sys.argv[1:] == ['long'] else make())

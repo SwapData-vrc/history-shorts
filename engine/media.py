@@ -122,7 +122,8 @@ def ytdlp(url, artist='', license=None):
     mp.write_text(json.dumps(m, indent=1)); return str(out), m
 
 def get(src):
-    # src: commons | nasa | ia | yt
+    # src: commons | nasa | ia | yt | file (local, own art)
+    if 'file' in src and 'ia' not in src: return src['file'], dict(title=Path(src['file']).name, license='', page='')
     if 'nasa' in src: return nasa(src['nasa'], src.get('size', 'medium'))
     if 'ia' in src: return ia(src['ia'], src['file'], src['license'], src.get('artist', ''))
     if 'yt' in src: return ytdlp(src['yt'], src.get('artist', ''), src.get('license'))
