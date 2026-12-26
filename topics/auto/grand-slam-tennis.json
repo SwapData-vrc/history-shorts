@@ -1,0 +1,132 @@
+{
+  "title": "Wimbledon’s Oldest Tournament Started in 1877 #shorts",
+  "description": "Wimbledon was founded in 1877. The International Lawn Tennis Federation formed in 1913. The term ‘Grand Slam’ comes from contract bridge, not tennis.\n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+22%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Arthur Ashe Stadium with the roof closed (32938595438).jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Centre Court.jpg",
+      "width": 1600
+    },
+    "m2": {
+      "commons": "File:Centre Court (26 June 2009, Wimbledon).jpg",
+      "width": 1600
+    },
+    "m3": {
+      "commons": "File:Court Philippe Chatrier, 2011 Roland Garros.jpg",
+      "width": 1600
+    },
+    "m4": {
+      "commons": "File:Djokovic EBN17 (26) (35046150944).jpg",
+      "width": 1600
+    },
+    "m5": {
+      "commons": "File:Maureen Connolly 1953.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "Wimbledon started as a tournament in [y:1877], but it wasn’t officially a ‘Grand Slam’ until [r:1923].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1877,
+      "stamp": "1877"
+    },
+    {
+      "text": "Wimbledon was founded in [y:1877].",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1877
+    },
+    {
+      "text": "The International Lawn Tennis Federation formed in [r:1913].",
+      "media": "m2",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1913
+    },
+    {
+      "text": "The term ‘Grand Slam’ comes from [y:contract bridge], not tennis.",
+      "media": "m3",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1913
+    },
+    {
+      "text": "Follow for more [y:sports history].",
+      "media": "m5"
+    }
+  ],
+  "sources": [
+    "Grand Slam (tennis) — Wikipedia: https://en.wikipedia.org/wiki/Grand_Slam_(tennis)"
+  ],
+  "style": "edit",
+  "music_track": "Monkeys Spinning Monkeys"
+}
