@@ -1,0 +1,184 @@
+{
+  "title": "A Sea Disappeared #shorts",
+  "description": "The Aral Sea began shrinking in the 1960s. Irrigation projects diverted rivers, reducing the lake’s size. By 2007, the lake had declined to just 10% of its original size.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "human impact",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Aral Sea 1964 vs. August 25, 2026.png",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:1848 10 -- -70 - Schooners near Kosaral fort in autumn. Sunset - Shevchenko -.jpg",
+      "width": 1600
+    },
+    "m2": {
+      "commons": "File:AralSea(1997) NASA STS085-503-119.jpg",
+      "width": 1600
+    },
+    "m3": {
+      "commons": "File:AralSeaModis.jpg",
+      "width": 1600
+    },
+    "m4": {
+      "commons": "File:Aral Sea, 1964 NASA space image.jpg",
+      "width": 1600
+    },
+    "m5": {
+      "commons": "File:Aral Sea 2021.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "Over [r:1,100] islands once dotted this lake. Now, it’s mostly desert.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 2007,
+      "stamp": "2007"
+    },
+    {
+      "text": "The Aral Sea began shrinking in the 1960s.",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "Irrigation projects [y:diverted rivers], reducing the lake’s size.",
+      "media": "m2",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "By [r:2007], the lake had declined to just [y:10% of its original size].",
+      "media": "m3",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "Quick guess: What caused the Aral Sea to shrink?",
+      "media": "m4",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "DIVERTED RIVERS",
+          "INCREASED RAINFALL"
+        ],
+        "answer": 0
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "[g:Diverted rivers] reduced the lake’s size.",
+      "media": "m5",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "DIVERTED RIVERS",
+          "INCREASED RAINFALL"
+        ],
+        "answer": 0
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 2007
+    }
+  ],
+  "sources": [
+    "Aral Sea — Wikipedia: https://en.wikipedia.org/wiki/Aral_Sea"
+  ]
+}
