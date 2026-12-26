@@ -16,8 +16,13 @@ QUOTA = ROOT / 'topics' / 'quota_hit.txt'
 LONG = ROOT / 'topics' / 'long_last.json'
 LONG_EVERY_D = {'show': 15, 'longmemes': 7}     # show 2x/month, memes weekly
 LONG_KINDS = ('show', 'longmemes')
-DAILY = int(os.environ.get('DAILY_UPLOADS', '2'))   # shorts/day. feed went quiet at 6-8/day -> 2 while it recovers
-GAP_H = 24 / DAILY - .5
+# fixed daily posting times (eastern) = consistency. odd slots are sports edits
+SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
+SLOT_KIND = {0: 'focus', 1: 'sports', 2: 'focus', 3: 'focus', 4: 'sports', 5: 'focus'}
+MAX_UPLOADS_PT_DAY = 6
+EARLY_MIN = 20       # start making the video this long before the slot
+MODE = os.environ.get('MODE', 'auto').strip() or 'auto'   # auto | sports | short | topic:<wiki title> | show | longmemes
+JOB = os.environ.get('JOB', 'short')                       # short (shorts.yml) | long (long.yml)
 
 def quota_blocked():
     # yt upload quota resets at midnight pacific
@@ -39,33 +44,53 @@ def long_due():
         if now - last.get(k, 0) >= LONG_EVERY_D[k] * 86400: return k
     return None
 
-def mark_long(k):
-    d = long_last(); d[k] = int(time.time()); LONG.write_text(json.dumps(d))
+def mark_long(k, ok=True):
+    # ok -> next in LONG_EVERY_D days. fail -> retry in ~1 day
+    d = long_last(); d[k] = int(time.time() - (0 if ok else (LONG_EVERY_D[k] - 1) * 86400)); LONG.write_text(json.dumps(d))
+
+def _slots():
+    # slot datetimes yesterday..tomorrow, eastern
+    from zoneinfo import ZoneInfo
+    now = dt.datetime.now(ZoneInfo('America/New_York'))
+    out = []
+    for dd in (-1, 0, 1):
+        day = (now + dt.timedelta(days=dd)).replace(minute=0, second=0, microsecond=0)
+        out += [(day.replace(hour=h), i) for i, h in enumerate(SLOTS_ET)]
+    return now, out
+
+def next_slot_min():
+    now, sl = _slots()
+    return min((s - now).total_seconds() / 60 for s, _ in sl if s > now)
 
 def short_slot():
+    # -> (open, why, kind). latest slot (counting EARLY_MIN lead) with no short posted since 1h before it
+    now, sl = _slots()
+    due = [(s, i) for s, i in sl if s - dt.timedelta(minutes=EARLY_MIN) <= now]
+    s, i = max(due)
     from zoneinfo import ZoneInfo
-    pt = dt.datetime.now(ZoneInfo('America/Los_Angeles'))
-    mid = pt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
-    ts = [r['t'] for r in stats.rows() if r['cat'] not in LONG_KINDS]
-    today = [t for t in ts if t >= mid]
-    if len(today) >= DAILY: return False, f'{len(today)} shorts today (max {DAILY})'
-    if ts and time.time() - max(ts) < GAP_H * 3600:
-        return False, f'next short in {(GAP_H * 3600 - (time.time() - max(ts))) / 60:.0f} min'
-    return True, 'short slot open'
+    mid = dt.datetime.now(ZoneInfo('America/Los_Angeles')).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    rows = stats.rows()
+    if sum(r['t'] >= mid for r in rows) >= MAX_UPLOADS_PT_DAY: return False, 'daily upload cap reached', None
+    ts = [r['t'] for r in rows if r['cat'] not in LONG_KINDS and r.get('kind') != 'extra']
+    if any(t >= s.timestamp() - 3600 for t in ts): return False, f'slot {s:%H:%M} done, next in {next_slot_min():.0f} min', None
+    if now - s > dt.timedelta(hours=3): return False, f'slot {s:%H:%M} missed, next in {next_slot_min():.0f} min', None
+    return True, f'slot {s:%H:%M} ET open', SLOT_KIND[i]
 
 def gate():
     # -> (go, why). cheap: runs before ollama install
     if quota_blocked(): return False, 'upload limit hit today'
-    k = long_due()
-    if k: return True, f'{k} due'
-    return short_slot()
+    if MODE != 'auto': return True, f'forced: {MODE}'
+    if JOB == 'long':
+        k = long_due(); return (True, f'{k} due') if k else (False, 'no long-form due')
+    ok, why, _ = short_slot()
+    return ok, why
 
-def upload(topic, cat, thumb=None):
+def upload(topic, cat, thumb=None, kind=''):
     publish.enqueue()
     if not list(publish.Q.glob('*.mp4')): return print('nothing uploadable')
     r = publish.upload_next()
     if not r: return False
-    stats.record(r[0], topic, cat, r[1].replace(' #shorts', ''))
+    stats.record(r[0], topic, cat, r[1].replace(' #shorts', ''), kind)
     if thumb and Path(thumb).exists(): publish.set_thumb(r[0], thumb)
     return True
 
@@ -77,31 +102,45 @@ def main():
             print(f"  {r['views']:>6} views {r['rate']:6.1f}/h  {r['cat']:<12} {r['title']}")
     except Exception as e: print('stats fail', str(e)[:80])
 
-    k = long_due()
-    if k:
+    if JOB == 'long' or MODE in LONG_KINDS:
+        k = MODE if MODE in LONG_KINDS else long_due()
+        if not k: return print('no long-form due')
         print(f'-> long-form: {k}', flush=True)
         try:
             if k == 'show':
                 import show; mp4 = show.make()
             else:
                 import meme; mp4 = meme.make_long()
-            mark_long(k)   # mark even on fail -> no retry loop eating every run; next try in LONG_EVERY_D
-            if mp4:
-                upload(Path(mp4).stem, k, Path(mp4).with_suffix('.thumb.jpg'))
-                return
-        except Exception: traceback.print_exc(); mark_long(k)
-        ok, why = short_slot()
-        if not ok: return print(why)
+            mark_long(k, bool(mp4))
+            if mp4: upload(Path(mp4).stem, k, Path(mp4).with_suffix('.thumb.jpg'))
+        except Exception: traceback.print_exc(); mark_long(k, False)
+        return
+
+    extra = MODE != 'auto'          # forced posts don't use up a slot
+    ok, why, kind = short_slot()
+    if MODE in ('sports', 'short'): ok, kind = True, ('sports' if MODE == 'sports' else 'focus')
+    if MODE.startswith('topic:'): ok, kind = True, 'topic'
+    if not ok: return print(why)
+    print(why, '->', kind, flush=True)
 
     made = None
-    for t in auto.pick(2)[:MAX_TOPICS]:
+    if kind == 'topic':
+        t0 = MODE[6:].strip(); todo = [t0]; cat = next((c for c, ts in auto.seeds().items() if t0 in ts), 'pop culture')
+        auto.TOPIC_CAT[t0] = cat
+    else:
+        cat = 'sports' if kind == 'sports' else stats.pick_cat([c for c in auto.FOCUS if c != 'sports'])[0]
+        todo = auto.pick(2, cat)[:MAX_TOPICS]
+    for t in todo:
         print('->', t, flush=True)
-        try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT))
+        try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT) or cat)
         except Exception: traceback.print_exc(); made = None
+        if kind == 'topic' and not made:   # one more try at a forced topic
+            try: made = auto.make(t, cat)
+            except Exception: traceback.print_exc()
         with auto.DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')   # never retry same topic
         if made: break
     if not made: sys.exit('no video made this run')
-    ok = upload(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT))
+    ok = upload(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT), kind='extra' if extra else '')
     if ok is False:   # quota -> let this topic come back later
         lines = auto.DONE.read_text(encoding='utf-8').splitlines()
         if lines and lines[-1] == t: auto.DONE.write_text('\n'.join(lines[:-1]) + '\n', encoding='utf-8')
@@ -109,5 +148,8 @@ def main():
 if __name__ == '__main__':
     if sys.argv[1:] == ['gate']:
         go, why = gate(); print(why)
-        with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f: f.write(f"go={'true' if go else 'false'}\n")
+        lk = JOB == 'short' and MODE == 'auto' and long_due()
+        if lk: print('long-form due:', lk)
+        with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f:
+            f.write(f"go={'true' if go else 'false'}\nlong={'true' if lk else 'false'}\n")
     else: main()

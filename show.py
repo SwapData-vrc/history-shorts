@@ -68,11 +68,15 @@ def sections(topic):
     j = auto.wiki(action='query', prop='extracts|pageimages', explaintext=1, titles=topic, redirects=1, piprop='original')
     pg = next(iter(j['query']['pages'].values()))
     full = pg.get('extract', ''); title = pg.get('title', topic)
-    parts = re.split(r'\n==\s*([^=\n]+?)\s*==\n', '\n' + full)
-    lead, secs = parts[0].strip(), []
-    for i in range(1, len(parts) - 1, 2):
-        name, body = parts[i].strip(), re.sub(r'\n=+\s*[^=\n]+?\s*=+\n', '\n', parts[i + 1]).strip()
-        if SKIP_SEC.search(name) or len(body) < 700 or auto.BLOCK.search(body[:3000]): continue
+    parts = re.split(r'\n(==+)\s*([^=\n]+?)\s*==+\n', '\n' + full)
+    lead, secs, top = parts[0].strip(), [], ''
+    for i in range(1, len(parts) - 2, 3):
+        lvl, name, body = len(parts[i]), parts[i + 1].strip(), parts[i + 2].strip()
+        if lvl == 2: top = name
+        if SKIP_SEC.search(name) or SKIP_SEC.search(top) or auto.BLOCK.search(body[:3000]): continue
+        if len(body) < 600:
+            if secs and len(body) > 150 and lvl > 2: secs[-1] = (secs[-1][0], (secs[-1][1] + '\n' + body)[:4500])
+            continue
         secs.append((name, body[:4500]))
     return title, lead, secs, (pg.get('original') or {}).get('source')
 
@@ -87,26 +91,26 @@ def pick():
     return sorted(pool, key=lambda x: -(v[x[0]] + 1) * w.get(x[1], 1) * random.uniform(.5, 1.5))
 
 def make(topic=None):
-    for t, cat in ([(topic, '')] if topic else pick()[:6]):
+    for t, cat in ([(topic, '')] if topic else pick()[:10]):
         print(' show ->', t, flush=True)
         with DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')
         try: title, lead, secs, lead_img = sections(t)
         except Exception as e: print('   wiki fail', str(e)[:60]); continue
         if len(secs) < 4 or len(lead) < 400: print('   too thin'); continue
         imgs = auto.article_images(title, lead_img, 14)
-        if len(imgs) < 4: print(f'   only {len(imgs)} free photos'); continue
+        if len(imgs) < 3: print(f'   only {len(imgs)} free photos'); continue
         # intro
         full = lead + '\n' + '\n'.join(b for _, b in secs)
         it = gen(INTRO.format(topic=title, text=lead[:5000]))
         lsents = re.split(r'(?<=[.!?])\s+', lead)
         hook = it.get('hook', '')
         ttl = str(it.get('title', ''))
-        if not ok_line(hook, lead, lsents): print('   hook failed checks'); continue
         if not ttl or auto.HYPE.search(ttl) or auto.BAD_TITLE.search(ttl) or len(ttl) > 90: ttl = f'The Story of {title}'
-        intro = verify([hook] + [l for l in it.get('lines', []) if ok_line(l, lead, lsents)][:5] + [ttl], lead)
-        if not intro or intro[0] != hook: print('   hook rejected by verifier'); continue
+        cand = ([hook] if ok_line(hook, lead, lsents) else []) + [l for l in it.get('lines', []) if ok_line(l, lead, lsents)][:5]
+        intro = verify(cand + [ttl], lead)
         if ttl not in intro: ttl = f'The Story of {title}'
         intro = [l for l in intro if l != ttl]
+        if len(intro) < 2: print(f'   intro failed checks ({len(intro)} lines)'); continue
         chapters = []
         for name, body in secs[:9]:
             if len(chapters) >= 7: break

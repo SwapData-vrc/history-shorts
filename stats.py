@@ -15,13 +15,13 @@ def rows():
     for l in POSTED.read_text(encoding='utf-8').splitlines():
         p = l.split('\t')
         if len(p) >= 5 and not l.startswith('#'):
-            out.append(dict(id=p[0], topic=p[1], cat=p[2], t=float(p[3]), title=p[4]))
+            out.append(dict(id=p[0], topic=p[1], cat=p[2], t=float(p[3]), title=p[4], kind=p[5] if len(p) > 5 else ''))
     return out
 
-def record(vid, topic, cat, title):
+def record(vid, topic, cat, title, kind=''):
     POSTED.parent.mkdir(exist_ok=True)
     with POSTED.open('a', encoding='utf-8') as f:
-        f.write(f'{vid}\t{topic}\t{cat}\t{int(time.time())}\t{title}\n')
+        f.write(f'{vid}\t{topic}\t{cat}\t{int(time.time())}\t{title}\t{kind}\n')
 
 def _api_views(ids):
     # needs youtube.readonly in token; upload-only token -> 403 -> fall back

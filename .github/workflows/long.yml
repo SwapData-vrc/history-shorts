@@ -1,0 +1,101 @@
+name: long
+
+on:
+  schedule:
+    - cron: '40 7 * * *'   # daily backup; shorts.yml hands off when due
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto | show | longmemes'
+        default: 'auto'
+
+permissions:
+  contents: write
+  actions: write   # self-dispatch backup
+
+concurrency:
+  group: long
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330   # long-form episodes render ~1-3h on cpu
+    env:
+      OLLAMA_MODELS: /home/runner/.ollama/models
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: start time
+        run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: python deps
+        run: pip install -r requirements.txt
+
+      - name: upload slot open?
+        id: gate
+        env:
+          MODE: ${{ inputs.mode || 'auto' }}
+          JOB: long
+        run: python cloud_run.py gate
+
+      - name: restore model cache
+        if: steps.gate.outputs.go == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.ollama/models
+          key: ollama-gemma3-4b-v1
+
+      - name: ollama
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama 2>/dev/null || true   # run our own server -> models land in OLLAMA_MODELS
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          ollama pull gemma3:4b
+
+      - name: make + upload (short, or long-form when due)
+        if: steps.gate.outputs.go == 'true'
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          MODE: ${{ inputs.mode || 'auto' }}
+          JOB: long
+        run: python -u cloud_run.py
+
+      - name: save topic history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/meme_done.txt topics/meme_last.txt topics/quota_hit.txt topics/long_last.json topics/show_done.txt; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "topic history"
+            git pull --rebase
+            git push
+          fi
+
+      - name: keep video for review (3 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: |
+            published/*.mp4
+            manual/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: ollama log on failure
+        if: failure()
+        run: tail -50 /tmp/ollama.log || true

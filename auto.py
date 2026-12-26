@@ -112,7 +112,7 @@ def pick(n, cat=None):
     CUR_CAT = cat
     out = []
     win = [w for w in stats.winners() if w['cat'] in FOCUS] or stats.winners()
-    if win and random.random() < .65:   # adapt: topics like what already got views
+    if win and cat != 'sports' and random.random() < .65:   # adapt: topics like what already got views (sports slots stay sports)
         w = random.choice(win)
         rel = [t for t in stats.related(w['topic']) if t not in done]
         if rel:

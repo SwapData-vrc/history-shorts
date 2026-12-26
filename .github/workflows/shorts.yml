@@ -4,13 +4,17 @@ on:
   schedule:
     - cron: '17 * * * *'   # hourly at :17 utc
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto | sports | short | topic:<wikipedia title> | show | longmemes'
+        default: 'auto'
 
 permissions:
   contents: write
   actions: write   # self-dispatch backup
 
 concurrency:
-  group: shorts
+  group: shorts-v2   # long-form lives in long.yml, never blocks shorts
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +40,17 @@ jobs:
 
       - name: upload slot open?
         id: gate
+        env:
+          MODE: ${{ inputs.mode || 'auto' }}
         run: python cloud_run.py gate
+
+      - name: hand long-form to long.yml
+        if: steps.gate.outputs.long == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh run list -R "$GITHUB_REPOSITORY" -w long.yml -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
+          if [ "${busy:-0}" -eq 0 ]; then gh workflow run long.yml -R "$GITHUB_REPOSITORY" --ref master; else echo "long.yml already running"; fi
 
       - name: restore model cache
         if: steps.gate.outputs.go == 'true'
@@ -60,6 +74,7 @@ jobs:
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          MODE: ${{ inputs.mode || 'auto' }}
         run: python -u cloud_run.py
 
       - name: save topic history
@@ -94,7 +109,7 @@ jobs:
       # main timer: github cron is unreliable here (fired once in 12h). every run queues the next one ~30 min out.
       # gate step makes extra runs cheap no-ops; concurrency group keeps at most 1 pending -> chains can't pile up.
       - name: queue next run
-        if: always()
+        if: success() || failure()   # not on cancel -> a cancelled run doesn't respawn
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
