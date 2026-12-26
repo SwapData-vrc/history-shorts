@@ -94,7 +94,9 @@ def related(topic, n=20):
         ts = [x['title'] for x in j['query']['search']]
     except Exception as e: print('  related fail', str(e)[:60]); return []
     bad = re.compile(r'^(List|Lists|Outline|Index|Timeline|Glossary) |disambiguation|\(album\)|\(song\)|\d{4} in ', re.I)
-    return [t for t in ts if not bad.search(t) and not auto.BAD_TITLE.search(t) and not auto.BLOCK.search(t)]
+    key = {w.lower() for w in re.findall(r'[A-Za-z]{4,}', topic)}   # skip near-copies (wright flyer ii, iii...)
+    return [t for t in ts if not bad.search(t) and not auto.BAD_TITLE.search(t) and not auto.BLOCK.search(t)
+            and not key & {w.lower() for w in re.findall(r'[A-Za-z]{4,}', t)}]
 
 if __name__ == '__main__':
     st = refresh()
