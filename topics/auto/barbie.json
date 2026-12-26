@@ -1,0 +1,168 @@
+{
+  "title": "Ruth Handler’s First Barbie Cost $3 #shorts",
+  "description": "Ruth Handler purchased three Bild Lilli dolls in Switzerland in 1956. The first Barbie doll debuted at the American International Toy Fair in New York City on March 9, 1959. The original Barbie doll retailed for three dollars.\n\n#popculture #history #facts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "pop culture",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Charlotte Johnson with 1965 Barbie doll.jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Ruth Handler in 1961.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "Ruth Handler’s first Barbie doll cost $[r:3]. It was a German doll named Bild Lilli.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1956,
+      "stamp": "1956"
+    },
+    {
+      "text": "[y:Ruth Handler purchased three Bild Lilli dolls] in Switzerland in [r:1956].",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1956
+    },
+    {
+      "text": "[y:The first Barbie doll debuted] at the American International Toy Fair in New York City on March [r:9], [r:1959].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1959
+    },
+    {
+      "text": "[y:The original Barbie doll retailed] for three dollars.",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1959
+    },
+    {
+      "text": "Quick guess: What was the initial retail price of the first Barbie doll?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ONE DOLLAR",
+          "THREE DOLLARS"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 1959
+    },
+    {
+      "text": "The original Barbie doll retailed for three dollars.",
+      "media": "m1",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ONE DOLLAR",
+          "THREE DOLLARS"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 1959
+    }
+  ],
+  "sources": [
+    "Barbie — Wikipedia: https://en.wikipedia.org/wiki/Barbie"
+  ]
+}
