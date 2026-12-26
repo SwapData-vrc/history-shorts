@@ -91,7 +91,11 @@ def views(titles):
     cp.write_text(json.dumps(c))
     return {t: c.get(t, [0])[0] for t in titles}
 
-TOPIC_CAT = {}   # topic -> category it was picked from
+TOPIC_CAT = {}
+TAGS = {'internet': '#internethistory #memes #history', 'gaming': '#gaming #retrogaming #gaminghistory',
+        'pop culture': '#popculture #history #facts', 'famous events': '#history #historyfacts #facts',
+        'niche': '#weirdhistory #facts #didyouknow', 'film': '#film #moviehistory #movies', 'music': '#music #musichistory',
+        'history': '#history #historyfacts', 'human impact': '#history #science #facts'}   # topic -> category it was picked from
 
 def pick(n, cat=None):
     # category weighted by our own views (25% explore), half the time chase "more like" our hits,
@@ -108,7 +112,7 @@ def pick(n, cat=None):
     CUR_CAT = cat
     out = []
     win = stats.winners()
-    if win and random.random() < .5:   # adapt: topics like what already got views
+    if win and random.random() < .65:   # adapt: topics like what already got views
         w = random.choice(win)
         rel = [t for t in stats.related(w['topic']) if t not in done]
         if rel:
@@ -143,7 +147,7 @@ Plain wording, short sentences, like a person telling a friend a surprising fact
 Lead with the strangest, least-known specific detail in the SOURCE, not the basic summary everyone already knows. No hype words (no "insane", "mind-blowing", "you won't believe").
 
 Return JSON with these keys:
-"title": video title under 60 characters, no emojis. Make people curious without lying, e.g. "The song that was copyrighted for 80 years"
+"title": video title under 60 characters, no emojis. State the most surprising fact plainly, with a specific number or name from the SOURCE, e.g. "The first YouTube video is 19 seconds long" or "The song that was copyrighted for 80 years". Not vague like "A Sea Disappeared"
 "hook": the single most surprising fact, max 12 words. This is the first line viewers see and decides if they keep watching. Good hook patterns: a contrast ("X was invented to do Y, not Z"), a specific number ("It took 2,000 people to..."), something familiar with a surprising origin ("Your ... started as ..."). Do not start with "Did you know".
 "beats": list of exactly 3 short sentences (max 12 words each) that explain the story in order. Do not repeat the hook.
 "quiz_question": a question about a fact in the SOURCE, max 8 words
@@ -203,6 +207,12 @@ def grounded(sent, src_sents):
         best = max(best, len(cw & win) / len(cw))
     return best >= .4
 
+def names_in(title, topic):
+    # video title names the subject: every 3+ letter word of the topic (minus "(...)") shows up
+    ws = [w[:5] for w in re.findall(r'[a-z0-9]{3,}', re.sub(r'\(.*?\)', '', topic.lower())) if w not in STOP]
+    tl = title.lower()
+    return bool(ws) and all(w in tl for w in ws)
+
 def names_ok(sent, text):
     # capitalized words mid-sentence (names/places) must appear in source
     tl = text.lower()
@@ -244,7 +254,7 @@ def verify(s, text):
     bad = [claims[i] for i, ok in enumerate(res[:len(claims)]) if ok is not True]
     return f'verifier rejected: {bad[0][:60]}' if bad else None
 
-def check(s, text):
+def check(s, text, topic=''):
     # -> error str or None. lines must be grounded in source; numbers + quiz answer must appear in it
     need = ['title', 'hook', 'beats', 'quiz_question', 'quiz_options', 'quiz_answer', 'reveal']
     if any(k not in s for k in need): return 'missing keys'
@@ -271,6 +281,7 @@ def check(s, text):
         return f'answer not in source: {ans}'
     if any(len(o) > 18 for o in s['quiz_options']): return 'option too long'
     if len(s['hook'].split()) > 16: return 'hook too long'
+    if not re.search(r'\d', s['title']) and not names_in(s['title'], topic): return 'vague title (no number or name)'
     if sum(len(b.split()) for b in s['beats']) > 45 or len(s['reveal'].split()) > 18: return 'too long'
     # reveal must name the option marked correct
     rv, o = s['reveal'].lower(), [x.lower() for x in s['quiz_options']]
@@ -397,7 +408,7 @@ def build(title, text, s, pool, cat=''):
     beats.append({'text': mark(rv, [ans]).replace(f'[y:{ans}]', f'[g:{ans}]', 1), 'media': mk(5), 'overlay': 'quiz', 'quiz': q,
                   'reveal': True, 'media_opts': {'start': starts[5], 'kb': kbs[5]}, **({'year': yr} if yr else {})})
     media_d = {k: dict(src) for k, (src, _) in zip(mkeys, pool)}
-    T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]), 'channel': CH,
+    T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]) + '\n\n' + TAGS.get(cat, '#history #facts'), 'channel': CH,
          'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True, 'category': cat, 'music': 'library',
          'footer': 'Source: Wikipedia', 'media': media_d, 'beats': beats,
          'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
@@ -412,7 +423,7 @@ def make(title, cat=''):
     for attempt in range(4):
         try: s = llm(title, text)
         except Exception as e: print('  llm error', e); continue
-        err = check(s, text)
+        err = check(s, text, title)
         if not err: break
         print(f'  reject ({err})')
     else: return None

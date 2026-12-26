@@ -10,7 +10,7 @@ for env, fn in (('YT_CLIENT_SECRET', 'client_secret.json'), ('YT_TOKEN', 'token.
 
 import auto, publish, stats, meme
 
-MAX_TOPICS = 6
+MAX_TOPICS = 10
 QUOTA = ROOT / 'topics' / 'quota_hit.txt'
 
 def quota_blocked():

@@ -77,7 +77,7 @@ def cat_weights(order, sc=None):
     allm = sum(sum(v) for v in by.values()) / max(1, sum(len(v) for v in by.values()))
     return {c: math.exp(sum(by[c]) / len(by[c]) if c in by else allm) for c in order}
 
-def pick_cat(order, explore=.25):
+def pick_cat(order, explore=.15):
     sc = scored()
     if len(sc) < 3 or random.random() < explore: return random.choice(order), 'explore'
     w = cat_weights(order, sc)

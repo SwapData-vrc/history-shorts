@@ -91,16 +91,13 @@ jobs:
         if: failure()
         run: tail -50 /tmp/ollama.log || true
 
-      # backup timer: github cron never fired on this repo. wait out the hour, then queue the next run.
-      # stops chaining once a real scheduled run shows up (cron working again).
+      # main timer: github cron is unreliable here (fired once in 12h). every run queues the next one ~30 min out.
+      # gate step makes extra runs cheap no-ops; concurrency group keeps at most 1 pending -> chains can't pile up.
       - name: queue next run
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          recent=$(gh run list -R "$GITHUB_REPOSITORY" -w shorts.yml -e schedule -L 5 --json createdAt             -q "[.[] | select((now - (.createdAt | fromdateiso8601)) < 7200)] | length")
-          if [ "${recent:-0}" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "schedule" ]; then echo "cron alive, stop chain"; exit 0; fi
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then echo "cron run, no chain"; exit 0; fi
-          wait=$(( 3600 - ($(date +%s) - START) ))
+          wait=$(( 1800 - ($(date +%s) - START) ))
           if [ $wait -gt 0 ]; then echo "sleep $wait s"; sleep $wait; fi
           gh workflow run shorts.yml -R "$GITHUB_REPOSITORY" --ref master
