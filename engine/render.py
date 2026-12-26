@@ -20,7 +20,8 @@ class Still:
         cx, cy, z = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p, z0 + (z1 - z0) * p
         iw, ih = s.im.size; r = MW / MH
         cw = min(iw, ih * r) / z; ch = cw / r
-        l = min(max(cx * iw - cw / 2, 0), iw - cw); u = min(max(cy * ih - ch / 2, 0), ih - ch)
+        l = max(0, min(cx * iw - cw / 2, iw - cw)); u = max(0, min(cy * ih - ch / 2, ih - ch))
+        cw, ch = min(cw, iw - l), min(ch, ih - u)   # float rounding guard
         return np.asarray(s.im.resize((MW, MH), Image.BILINEAR, box=(l, u, l + cw, u + ch)))
 
 class Clip:
@@ -179,63 +180,69 @@ def render(topic_path, out_dir='out'):
                             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p',
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(mp4)],
                            stdin=subprocess.PIPE)
-    fi = 0
-    for bi, x in enumerate(beats):
-        b = x['b']; m = T['media'][b['media']]
-        src, meta = source({**m, **b.get('media_opts', {})}, x['dur'], b.get('year'))
-        if meta.get('license'): credits[meta['title']] = meta
-        # text fit
-        hook = bi == 0 or b.get('hook')
-        for fs in ((58, 54, 50, 46) if hook else ()) + (D.TXT_F, 42, 38, 34):
-            fnt = D.font(D.FS, fs); lh = int(fs * 1.35)
-            lay, th = D.layout(x['words'], fnt, 980, lh)
-            if th <= D.WIN[1] - D.TXT_Y - 20: break
-        ty = D.TXT_Y + (D.WIN[1] - 20 - D.TXT_Y - th) / 2
-        # word reveal times (display idx -> spoken word)
-        rev = align([w for w, *_ in lay], x['wt'])
-        ends = rev[1:] + [x['vdur']]
-        shown = [0.0] * len(rev) if hook else rev   # hook line fully lit at frame 0
-        nfr = int(round((x['t0'] + x['dur']) * FPS)) - fi
-        for k in range(nfr):
-            t = k / FPS; gt = x['t0'] + t
-            mf = src.frame(t, x['dur'])
-            if m.get('gray'): mf = D.archival(mf, fi)
-            mi = Image.fromarray(mf)
-            if k < 9:   # punch-in on cut
-                z = 1 + .09 * (1 - k / 9) ** 2; cw, ch = MW / z, MH / z
-                mi = mi.resize((MW, MH), Image.BILINEAR, box=((MW - cw) / 2, (MH - ch) / 2, (MW + cw) / 2, (MH + ch) / 2))
-            if bi and k < 3: mi = Image.blend(mi, Image.new('RGB', mi.size, (255, 255, 255)), (.4, .2, .08)[k])
-            kind = b.get('overlay')
-            if kind == 'bars':
-                mi = mi.filter(ImageFilter.GaussianBlur(6)); mi = Image.blend(mi, Image.new('RGB', mi.size), .6)
-                D.bars(mi, b['bars'], t)
-            elif kind == 'quiz':
-                q = b['quiz']; rv = t if b.get('reveal') else None
-                cd = None
-                if x['cd']:
-                    cs = x['vdur'] + PAD * .5; cd = x['cd'] - (t - cs) if t >= cs else None
-                D.quiz(mi, q['options'], q['answer'], t, rv, cd)
-            fr = base.copy(); fr.paste(mi, D.WIN[:2]); d = ImageDraw.Draw(fr)
-            if b.get('stamp'): D.stamp(d, b['stamp'])
-            # progress
-            py = D.WIN[1] + D.WIN[3]
-            d.rectangle((0, py - 8, int(D.W * gt / total), py), fill=D.COL['y'])
-            for (wd, c, wx, wy), rt, st, en in zip(lay, rev, shown, ends):
-                p = min(1, max(0, (t - st) / .12)); yy = ty + wy - (1 - p) * 6
-                if rt <= t < max(en, rt + .15) and t < x['vdur']:   # spoken now -> boxed
-                    bb = d.textbbox((wx, yy), wd, font=fnt)
-                    d.rounded_rectangle((bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 8), 10,
-                                        fill=D.COL['y' if c == 'w' else c])
-                    d.text((wx, yy), wd, font=fnt, fill=(0, 0, 0))
-                else: d.text((wx, yy), wd, font=fnt, fill=D.lerp(D.COL['dim'], D.COL[c], p))
-            ya = b.get('year'); D.rail(d, years, years.index(ya) if ya in years else None, 0)
-            if T.get('footer'):
-                ff = D.font(D.FR, 26); tw = d.textlength(T['footer'], font=ff)
-                d.text(((D.W - tw) / 2, D.WIN[1] + D.WIN[3] + 160), T['footer'], font=ff, fill=(105, 105, 105))
-            enc.stdin.write(fr.tobytes()); fi += 1
+    src = None
+    try:
+        fi = 0
+        for bi, x in enumerate(beats):
+            b = x['b']; m = T['media'][b['media']]
+            src, meta = source({**m, **b.get('media_opts', {})}, x['dur'], b.get('year'))
+            if meta.get('license'): credits[meta['title']] = meta
+            # text fit
+            hook = bi == 0 or b.get('hook')
+            for fs in ((58, 54, 50, 46) if hook else ()) + (D.TXT_F, 42, 38, 34):
+                fnt = D.font(D.FS, fs); lh = int(fs * 1.35)
+                lay, th = D.layout(x['words'], fnt, 980, lh)
+                if th <= D.WIN[1] - D.TXT_Y - 20: break
+            ty = D.TXT_Y + (D.WIN[1] - 20 - D.TXT_Y - th) / 2
+            # word reveal times (display idx -> spoken word)
+            rev = align([w for w, *_ in lay], x['wt'])
+            ends = rev[1:] + [x['vdur']]
+            shown = [0.0] * len(rev) if hook else rev   # hook line fully lit at frame 0
+            nfr = int(round((x['t0'] + x['dur']) * FPS)) - fi
+            for k in range(nfr):
+                t = k / FPS; gt = x['t0'] + t
+                mf = src.frame(t, x['dur'])
+                if m.get('gray'): mf = D.archival(mf, fi)
+                mi = Image.fromarray(mf)
+                if k < 9:   # punch-in on cut
+                    z = 1 + .09 * (1 - k / 9) ** 2; cw, ch = MW / z, MH / z
+                    mi = mi.resize((MW, MH), Image.BILINEAR, box=((MW - cw) / 2, (MH - ch) / 2, (MW + cw) / 2, (MH + ch) / 2))
+                if bi and k < 3: mi = Image.blend(mi, Image.new('RGB', mi.size, (255, 255, 255)), (.4, .2, .08)[k])
+                kind = b.get('overlay')
+                if kind == 'bars':
+                    mi = mi.filter(ImageFilter.GaussianBlur(6)); mi = Image.blend(mi, Image.new('RGB', mi.size), .6)
+                    D.bars(mi, b['bars'], t)
+                elif kind == 'quiz':
+                    q = b['quiz']; rv = t if b.get('reveal') else None
+                    cd = None
+                    if x['cd']:
+                        cs = x['vdur'] + PAD * .5; cd = x['cd'] - (t - cs) if t >= cs else None
+                    D.quiz(mi, q['options'], q['answer'], t, rv, cd)
+                fr = base.copy(); fr.paste(mi, D.WIN[:2]); d = ImageDraw.Draw(fr)
+                if b.get('stamp'): D.stamp(d, b['stamp'])
+                # progress
+                py = D.WIN[1] + D.WIN[3]
+                d.rectangle((0, py - 8, int(D.W * gt / total), py), fill=D.COL['y'])
+                for (wd, c, wx, wy), rt, st, en in zip(lay, rev, shown, ends):
+                    p = min(1, max(0, (t - st) / .12)); yy = ty + wy - (1 - p) * 6
+                    if rt <= t < max(en, rt + .15) and t < x['vdur']:   # spoken now -> boxed
+                        bb = d.textbbox((wx, yy), wd, font=fnt)
+                        d.rounded_rectangle((bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 8), 10,
+                                            fill=D.COL['y' if c == 'w' else c])
+                        d.text((wx, yy), wd, font=fnt, fill=(0, 0, 0))
+                    else: d.text((wx, yy), wd, font=fnt, fill=D.lerp(D.COL['dim'], D.COL[c], p))
+                ya = b.get('year'); D.rail(d, years, years.index(ya) if ya in years else None, 0)
+                if T.get('footer'):
+                    ff = D.font(D.FR, 26); tw = d.textlength(T['footer'], font=ff)
+                    d.text(((D.W - tw) / 2, D.WIN[1] + D.WIN[3] + 160), T['footer'], font=ff, fill=(105, 105, 105))
+                enc.stdin.write(fr.tobytes()); fi += 1
+            if isinstance(src, Clip): src.p.kill()
+        # tail: hold last frame
+        for _ in range(int(total * FPS) - fi): enc.stdin.write(fr.tobytes())
+    except BaseException:
+        enc.kill()
         if isinstance(src, Clip): src.p.kill()
-    # tail: hold last frame
-    for _ in range(int(total * FPS) - fi): enc.stdin.write(fr.tobytes())
+        raise
     enc.stdin.close(); enc.wait(); wav.unlink()
 
     # description w/ sources + footage credits

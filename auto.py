@@ -58,7 +58,8 @@ def pick(n):
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
     seeds = [l.strip() for l in SEEDS.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
     pool = [t for t in seeds if t not in done]; random.shuffle(pool)
-    odd = [t for t in unusual() if t not in done and not BLOCK.search(t)]; random.shuffle(odd)
+    bad_title = re.compile(r'death|dead|killed|kill|murder|crime|disaster|war crime|conspirac', re.I)
+    odd = [t for t in unusual() if t not in done and not BLOCK.search(t) and not bad_title.search(t)]; random.shuffle(odd)
     mix = []
     while (pool or odd) and len(mix) < n * 4:   # extras: some get rejected
         if pool: mix.append(pool.pop())
