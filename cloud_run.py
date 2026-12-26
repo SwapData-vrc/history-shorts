@@ -134,9 +134,10 @@ def main():
         print('->', t, flush=True)
         try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT) or cat)
         except Exception: traceback.print_exc(); made = None
-        if kind == 'topic' and not made:   # one more try at a forced topic
+        for _ in range(3 if kind == 'topic' and not made else 0):   # forced topic: up to 16 script tries total
             try: made = auto.make(t, cat)
             except Exception: traceback.print_exc()
+            if made: break
         with auto.DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')   # never retry same topic
         if made: break
     if not made: sys.exit('no video made this run')

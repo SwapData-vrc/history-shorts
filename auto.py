@@ -223,6 +223,10 @@ def names_ok(sent, text):
 
 def tidy(s):
     # small model drifts from the shape -> coerce instead of reject
+    for k in ('title', 'hook', 'reveal', 'quiz_question'):   # "!" alone shouldn't sink a script
+        if isinstance(s.get(k), str): s[k] = re.sub(r'\.?!+', '.', s[k]).rstrip('.' if k == 'title' else '')
+    if isinstance(s.get('beats'), list): s['beats'] = [re.sub(r'!+', '.', b) if isinstance(b, str) else b for b in s['beats']]
+    if isinstance(s.get('beats'), str): s['beats'] = re.sub(r'!+', '.', s['beats'])
     if isinstance(s.get('beats'), str): s['beats'] = re.split(r'(?<=[.?])\s+', s['beats'])
     s['beats'] = [b for b in s.get('beats', []) if isinstance(b, str) and b.strip()][:3]
     o, a = s.get('quiz_options') or [], s.get('quiz_answer')
