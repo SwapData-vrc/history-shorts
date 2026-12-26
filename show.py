@@ -8,7 +8,7 @@ from engine.longform import render_long
 
 ROOT = Path(__file__).resolve().parent
 DONE = ROOT / 'topics' / 'show_done.txt'
-CATS = ['internet', 'gaming', 'famous events', 'pop culture', 'history']
+CATS = ['internet', 'gaming', 'sports', 'famous events', 'pop culture', 'history']
 SKIP_SEC = re.compile(r'see also|references|notes|external|further|bibliography|sources|gallery|legacy in|in popular culture|'
                       r'death|controvers|lawsuit|legal|crime|criticism|reception|sales|personnel|track listing|cast|filmography', re.I)
 

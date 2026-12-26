@@ -23,6 +23,26 @@ def get(name):
         out.write_bytes(r.content)
     return out
 
+EDIT_TRACKS = ['Volatile Reaction', 'Pixel Peeker Polka - faster', 'Hep Cats', 'Monkeys Spinning Monkeys']
+
+def beat_grid(path, n_sec, sr=22050):
+    # -> beat times (s) over n_sec. onset envelope + autocorr tempo (80-170 bpm) + best phase
+    import subprocess, numpy as np
+    from .voice import FF
+    raw = subprocess.run([FF, '-loglevel', 'error', '-i', str(path), '-t', '40', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.float32)
+    hop = 512; fr = len(a) // hop
+    e = np.sqrt((a[:fr * hop].reshape(fr, hop) ** 2).mean(1))
+    on = np.maximum(0, np.diff(e, prepend=e[0])); on -= on.mean()
+    fps = sr / hop
+    lags = np.arange(int(fps * 60 / 170), int(fps * 60 / 80))
+    ac = np.array([np.dot(on[:-l], on[l:]) for l in lags])
+    period = lags[ac.argmax()] / fps
+    k = int(period * fps)
+    phase = max(range(k), key=lambda p: on[p::k].sum()) / fps
+    return [phase + i * period for i in range(int(n_sec / period) + 2)]
+
 def pick(seed, prefer=None):
     # -> (path, credit). stable per video, tries others if a download fails
     names = TRACKS[:]; random.Random(hashlib.sha1(seed.encode()).hexdigest()).shuffle(names)

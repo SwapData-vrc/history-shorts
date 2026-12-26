@@ -91,11 +91,11 @@ def views(titles):
     cp.write_text(json.dumps(c))
     return {t: c.get(t, [0])[0] for t in titles}
 
-FOCUS = ['internet', 'gaming', 'pop culture']
+FOCUS = ['internet', 'gaming', 'pop culture', 'sports']
 TOPIC_CAT = {}
 TAGS = {'internet': '#internethistory #memes #history', 'gaming': '#gaming #retrogaming #gaminghistory',
         'pop culture': '#popculture #history #facts', 'famous events': '#history #historyfacts #facts',
-        'niche': '#weirdhistory #facts #didyouknow', 'film': '#film #moviehistory #movies', 'music': '#music #musichistory',
+        'sports': '#sports #football #tennis #sportshistory', 'niche': '#weirdhistory #facts #didyouknow', 'film': '#film #moviehistory #movies', 'music': '#music #musichistory',
         'history': '#history #historyfacts', 'human impact': '#history #science #facts'}   # topic -> category it was picked from
 
 def pick(n, cat=None):
@@ -412,6 +412,11 @@ def build(title, text, s, pool, cat=''):
          'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True, 'category': cat, 'music': 'library',
          'footer': 'Source: Wikipedia', 'media': media_d, 'beats': beats,
          'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
+    if cat == 'sports' and sum(1 for src, _ in pool if not src.get('card') and 'nasa' not in src and 'ia' not in src) >= 3:
+        # edit style: photos cut on the beat, louder track, no quiz
+        from engine import music
+        T.update(style='edit', music_track=random.choice(music.EDIT_TRACKS), rate='+22%')
+        T['beats'] = beats[:4] + [{'text': 'Follow for more [y:sports history].', 'media': mk(5)}]
     p = ROOT / 'topics' / 'auto' / f'{slug}.json'; p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(T, indent=2, ensure_ascii=False), encoding='utf-8')
     return p

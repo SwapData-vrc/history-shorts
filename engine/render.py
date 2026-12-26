@@ -2,7 +2,7 @@
 import json, re, subprocess, wave
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 from . import draw as D, media, voice, music
 from .voice import FF, SR
 
@@ -135,6 +135,15 @@ def align(disp, wt):
             out[i] = prev[1] + .25 * (i - prev[0])
     return out
 
+def draw_words(d, lay, rev, shown, ends, t, x, fnt, ty):
+    for (wd, c, wx, wy), rt, st, en in zip(lay, rev, shown, ends):
+        p = min(1, max(0, (t - st) / .12)); yy = ty + wy - (1 - p) * 6
+        if rt <= t < max(en, rt + .15) and t < x['vdur']:   # spoken now -> boxed
+            bb = d.textbbox((wx, yy), wd, font=fnt)
+            d.rounded_rectangle((bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 8), 10, fill=D.COL['y' if c == 'w' else c])
+            d.text((wx, yy), wd, font=fnt, fill=(0, 0, 0))
+        else: d.text((wx, yy), wd, font=fnt, fill=D.lerp(D.COL['dim'], D.COL[c], p))
+
 # ---------- main
 def render(topic_path, out_dir='out'):
     T = json.loads(Path(topic_path).read_text(encoding='utf-8'))
@@ -162,10 +171,14 @@ def render(topic_path, out_dir='out'):
     mu = T.get('music', 'bed')
     if mu == 'app':      # keep sfx only; song gets added in the yt app
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False)
-    mcredit = None
+    mcredit = None; grid = None
+    edit = T.get('style') == 'edit'
     if mu == 'library':  # cc-by track, credit in description
         mp, mcredit = music.pick(slug, T.get('music_track'))
-        if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * .28
+        if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * (.42 if edit else .28)
+        if mp and edit:
+            try: grid = np.array(music.beat_grid(mp, total))
+            except Exception as e: print('  beat grid fail', e)
     elif isinstance(mu, dict):   # royalty-free file from music/
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mu['file'], n) * mu.get('gain', .35)
     wav = out / f'{slug}.wav'; write_wav(wav, mix(vo, mus))
@@ -185,6 +198,16 @@ def render(topic_path, out_dir='out'):
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(mp4)],
                            stdin=subprocess.PIPE)
     src = None
+    stills = {}
+    if edit and grid is not None:   # edit mode: every photo preloaded, cut on the music
+        for k_, m_ in T['media'].items():
+            try:
+                s_, meta_ = source(m_, 1)
+                if isinstance(s_, Clip): s_.p.kill(); continue
+                stills[k_] = s_
+                if meta_.get('license'): credits[meta_['title']] = meta_
+            except BaseException as e: print('  edit media fail', k_, e)
+    keys = list(stills)
     try:
         fi = 0
         for bi, x in enumerate(beats):
@@ -205,6 +228,28 @@ def render(topic_path, out_dir='out'):
             nfr = int(round((x['t0'] + x['dur']) * FPS)) - fi
             for k in range(nfr):
                 t = k / FPS; gt = x['t0'] + t
+                if keys:   # edit: new photo every 2 music beats, punch + flash on the beat
+                    nb = int(np.searchsorted(grid, gt, 'right'))
+                    db = gt - grid[nb - 1] if nb else 1
+                    st_ = stills[keys[(nb // 2) % len(keys)]]
+                    mi = Image.fromarray(st_.frame((gt % 2.5), 2.5))
+                    z = 1 + .08 * max(0, 1 - db / .2) ** 2
+                    if z > 1.001:
+                        cw, ch = MW / z, MH / z
+                        mi = mi.resize((MW, MH), Image.BILINEAR, box=((MW - cw) / 2, (MH - ch) / 2, (MW + cw) / 2, (MH + ch) / 2))
+                    if nb % 4 == 1 and db < .1: mi = Image.blend(mi, Image.new('RGB', mi.size, (255, 255, 255)), .35 * (1 - db / .1))
+                    mi = ImageEnhance.Contrast(ImageEnhance.Color(mi).enhance(1.3)).enhance(1.12)
+                    fr = base.copy()
+                    sx = int(6 * np.sin(gt * 90)) if db < .12 else 0   # tiny shake on hit
+                    fr.paste(mi, (D.WIN[0] + sx, D.WIN[1])); d = ImageDraw.Draw(fr)
+                    py = D.WIN[1] + D.WIN[3]
+                    d.rectangle((0, py - 8, int(D.W * gt / total), py), fill=D.COL['y'])
+                    draw_words(d, lay, rev, shown, ends, t, x, fnt, ty)
+                    if T.get('footer'):
+                        ff = D.font(D.FR, 26); tw = d.textlength(T['footer'], font=ff)
+                        d.text(((D.W - tw) / 2, D.WIN[1] + D.WIN[3] + 160), T['footer'], font=ff, fill=(105, 105, 105))
+                    enc.stdin.write(fr.tobytes()); fi += 1
+                    continue
                 mf = src.frame(t, x['dur'])
                 if m.get('gray'): mf = D.archival(mf, fi)
                 mi = Image.fromarray(mf)
@@ -227,14 +272,7 @@ def render(topic_path, out_dir='out'):
                 # progress
                 py = D.WIN[1] + D.WIN[3]
                 d.rectangle((0, py - 8, int(D.W * gt / total), py), fill=D.COL['y'])
-                for (wd, c, wx, wy), rt, st, en in zip(lay, rev, shown, ends):
-                    p = min(1, max(0, (t - st) / .12)); yy = ty + wy - (1 - p) * 6
-                    if rt <= t < max(en, rt + .15) and t < x['vdur']:   # spoken now -> boxed
-                        bb = d.textbbox((wx, yy), wd, font=fnt)
-                        d.rounded_rectangle((bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 8), 10,
-                                            fill=D.COL['y' if c == 'w' else c])
-                        d.text((wx, yy), wd, font=fnt, fill=(0, 0, 0))
-                    else: d.text((wx, yy), wd, font=fnt, fill=D.lerp(D.COL['dim'], D.COL[c], p))
+                draw_words(d, lay, rev, shown, ends, t, x, fnt, ty)
                 ya = b.get('year'); D.rail(d, years, years.index(ya) if ya in years else None, 0)
                 if T.get('footer'):
                     ff = D.font(D.FR, 26); tw = d.textlength(T['footer'], font=ff)
