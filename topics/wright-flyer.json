@@ -1,0 +1,166 @@
+{
+  "title": "The first airplane went to the Moon and Mars #shorts",
+  "description": "The Wright Flyer's first flight lasted 12 seconds. Pieces of it later went to the Moon on Apollo 11 and to Mars on NASA's Ingenuity helicopter.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+10%",
+  "footer": "Sources: Wikipedia, NASA",
+  "media": {
+    "photo": {
+      "commons": "File:Firstflight 2 cropped.jpg",
+      "width": 2400,
+      "gray": true
+    },
+    "apollo": {
+      "nasa": "Apollo_11_moonwalk_montage_720p",
+      "start": 36,
+      "crop": [
+        160,
+        0,
+        960,
+        720
+      ],
+      "gray": true
+    },
+    "mars": {
+      "nasa": "JPL-20210419-TECHf-0001-First Video of NASA’s Ingenuity Mars Helicopter in Flight",
+      "start": 14,
+      "crop": [
+        365,
+        185,
+        540,
+        430
+      ]
+    }
+  },
+  "beats": [
+    {
+      "text": "Pieces of this plane went to the [r:Moon] and to [r:Mars].",
+      "media": "photo",
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.0
+          ],
+          [
+            0.42,
+            0.42,
+            1.3
+          ]
+        ]
+      },
+      "stamp": "DEC 17, 1903",
+      "year": 1903
+    },
+    {
+      "text": "Its first flight, in 1903, went [y:120 feet]. That's shorter than a [r:747's wingspan].",
+      "media": "photo",
+      "media_opts": {
+        "kb": [
+          [
+            0.42,
+            0.42,
+            1.3
+          ],
+          [
+            0.45,
+            0.45,
+            1.4
+          ]
+        ]
+      },
+      "overlay": "bars",
+      "year": 1903,
+      "bars": [
+        {
+          "label": "First flight, 1903",
+          "value": 120,
+          "color": "y"
+        },
+        {
+          "label": "Boeing 747 wingspan",
+          "value": 196,
+          "color": "r"
+        }
+      ]
+    },
+    {
+      "text": "In 1969, Neil Armstrong took its [y:fabric and wood] to the [r:Moon].",
+      "media": "apollo",
+      "stamp": "JULY 1969",
+      "year": 1969
+    },
+    {
+      "text": "In 2021, a scrap of its wing flew on [r:Mars], under NASA's [y:Ingenuity] helicopter.",
+      "media": "mars",
+      "stamp": "APRIL 19, 2021",
+      "year": 2021
+    },
+    {
+      "text": "Guess before the timer ends: [y:who was flying it]?",
+      "media": "photo",
+      "media_opts": {
+        "kb": [
+          [
+            0.4,
+            0.47,
+            2.2
+          ],
+          [
+            0.8,
+            0.55,
+            2.0
+          ]
+        ]
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ORVILLE",
+          "WILBUR"
+        ],
+        "answer": 0
+      },
+      "countdown": 3,
+      "year": 1903
+    },
+    {
+      "text": "[g:Orville.] Wilbur won the coin toss but [r:stalled] his try. He's the one standing on the right.",
+      "media": "photo",
+      "media_opts": {
+        "kb": [
+          [
+            0.8,
+            0.55,
+            2.0
+          ],
+          [
+            0.72,
+            0.5,
+            1.4
+          ]
+        ]
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ORVILLE",
+          "WILBUR"
+        ],
+        "answer": 0
+      },
+      "reveal": true,
+      "year": 1903
+    }
+  ],
+  "sources": [
+    "Wright Flyer — Wikipedia: https://en.wikipedia.org/wiki/Wright_Flyer",
+    "Ingenuity (helicopter) — Wikipedia: https://en.wikipedia.org/wiki/Ingenuity_(helicopter)",
+    "Boeing 747-200 specifications (wingspan 195 ft 8 in) — Wikipedia: https://en.wikipedia.org/wiki/Boeing_747"
+  ]
+}

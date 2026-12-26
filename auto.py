@@ -1,0 +1,334 @@
+# fully automatic: pick topic -> wiki text -> local llm script -> fact check -> footage -> render -> queue
+#   python auto.py            make 1
+#   python auto.py -n 5       make 5
+#   python auto.py -t "Moon tree"   specific article
+import json, random, re, sys, argparse, traceback, requests
+from pathlib import Path
+from engine import media
+from engine.render import render
+
+ROOT = Path(__file__).resolve().parent
+UA = media.UA
+WIKI = 'https://en.wikipedia.org/w/api.php'
+OLLAMA = 'http://127.0.0.1:11434/api/generate'
+MODEL = 'gemma3:4b'
+DONE = ROOT / 'topics' / 'auto_done.txt'
+SEEDS = ROOT / 'topics' / 'seeds.txt'
+CH = {'name': 'Past Tense', 'handle': '@pasttense'}
+BLOCK = re.compile(r'\b(drugs?|narcotics?|cocaine|heroin|opium|methamphetamine|cannabis|marijuana|LSD|alcohol\w*|beer|wine|'
+                   r'whiske?y|liquor|vodka|tobacco|cigarettes?|smoking|sex|sexual\w*|porn\w*|nude|nudity|naked|rape\w*|'
+                   r'murder\w*|suicide|massacre\w*|genocide|tortur\w*|executions?|executed|terroris\w*|nazis?|hitler|'
+                   r'holocaust|slaves?|slavery|lynch\w*|cannibal\w*|serial killer|abuse\w*|prostitut\w*|stripper|'
+                   r'erotic\w*|gore|corpses?|decapitat\w*|mutilat\w*)\b', re.I)
+UNUSUAL_OK = ['History', 'Places and infrastructure', 'Mathematics and numbers', 'Language', 'Science',
+              'Technology, inventions and products', 'Popular culture, entertainment and the arts', 'Food', 'Sports', 'Folklore']
+SKIP_SECTION = re.compile(r'sexual|patients|medicine|death|crime|drug|disease', re.I)
+
+# ---------- topics
+def wiki(**p):
+    import time
+    for i in range(5):  # wiki throttles bursts
+        r = requests.get(WIKI, params=dict(format='json', **p), headers=UA, timeout=30)
+        try: return r.json()
+        except ValueError: time.sleep(5 * (i + 1))
+    raise RuntimeError(f'wikipedia api failing ({r.status_code})')
+
+def unusual():
+    # niche pool: only the bold row titles of wikipedia's "unusual articles" lists, safe sections only
+    import time
+    cache = ROOT / 'cache' / 'unusual.json'
+    if cache.exists() and time.time() - cache.stat().st_mtime < 7 * 86400:
+        return json.loads(cache.read_text(encoding='utf-8'))
+    out = []
+    for sub in UNUSUAL_OK:
+        try: w = wiki(action='parse', page=f'Wikipedia:Unusual articles/{sub}', prop='wikitext')['parse']['wikitext']['*']
+        except Exception: continue
+        sec = ''
+        for line in w.splitlines():
+            h = re.match(r'^=+\s*(.*?)\s*=+$', line)
+            if h: sec = h.group(1); continue
+            if SKIP_SECTION.search(sec): continue
+            m = re.search(r"'''\[\[([^\]|#]+)", line)
+            if m: out.append(m.group(1).strip())
+        time.sleep(1)
+    cache.parent.mkdir(exist_ok=True); cache.write_text(json.dumps(out), encoding='utf-8')
+    return out
+
+def pick(n):
+    done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
+    seeds = [l.strip() for l in SEEDS.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
+    pool = [t for t in seeds if t not in done]; random.shuffle(pool)
+    odd = [t for t in unusual() if t not in done and not BLOCK.search(t)]; random.shuffle(odd)
+    mix = []
+    while (pool or odd) and len(mix) < n * 4:   # extras: some get rejected
+        if pool: mix.append(pool.pop())
+        if odd: mix.append(odd.pop())
+    return mix
+
+def article(title):
+    j = wiki(action='query', prop='extracts|pageimages', explaintext=1, titles=title, redirects=1, piprop='original')
+    pg = next(iter(j['query']['pages'].values()))
+    txt = re.split(r'\n==\s*(See also|References|Notes|External links|Further reading)\s*==', pg.get('extract', ''))[0]
+    return pg.get('title', title), txt[:9000], (pg.get('original') or {}).get('source')
+
+# ---------- script
+PROMPT = '''You write scripts for a 25-second educational YouTube Short. Use ONLY facts stated in the SOURCE text. Do not add any fact, number, name or date that is not in the SOURCE.
+Plain wording, short sentences, like a person telling a friend a surprising fact. No hype words (no "insane", "mind-blowing", "you won't believe").
+
+Return JSON with these keys:
+"title": video title under 60 characters, no emojis
+"hook": the single most surprising fact, max 12 words. This is the first line viewers see.
+"beats": list of exactly 3 short sentences (max 18 words each) that explain the story in order
+"quiz_question": a question about a fact in the SOURCE, max 10 words
+"quiz_options": list of 2 short answers, each max 12 characters, one correct
+"quiz_answer": 0 or 1, index of the correct option
+"reveal": one sentence (max 16 words) that states the correct answer and why
+"key_phrases": list of 3-5 short phrases copied exactly from your beats to highlight
+"footage_query": 2-4 words to search a film archive for footage of this subject
+
+SOURCE ({title}):
+{text}'''
+
+def llm(title, text):
+    r = requests.post(OLLAMA, json=dict(model=MODEL, prompt=PROMPT.format(title=title, text=text[:6000]),
+                                        format='json', stream=False, options=dict(temperature=.6, num_ctx=8192)),
+                      timeout=600)
+    try: return json.loads(r.json()['response'])
+    except (ValueError, KeyError): return {}
+
+NUMW = dict(one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10, eleven=11, twelve=12,
+            thirteen=13, fourteen=14, fifteen=15, sixteen=16, seventeen=17, eighteen=18, nineteen=19, twenty=20,
+            thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90, hundred=100)
+HYPE = re.compile(r'!|\b(amazing|incredible|insane|shocking|mind.?blowing|unbelievable|crazy|epic|wild|jaw|you won.t believe|it.s true)\b', re.I)
+
+def words2num(t):
+    def f(m):
+        a, b = m.group(1).lower(), (m.group(2) or '').lower()
+        return str(NUMW[a] + (NUMW[b] if b else 0))
+    keys = '|'.join(sorted(NUMW, key=len, reverse=True))
+    return re.sub(rf'\b({keys})(?:-({keys}))?\b', f, t, flags=re.I)
+
+def norm(t): return re.sub(r'\W+', ' ', t.lower()).strip()
+
+STOP = set('the a an and or but of to in on at by for with from as is was were are be been it its this that these those '
+           'he she they his her their them who which what when where how than then there into about after before over '
+           'also only very just more most some many much one first'.split())
+
+def cwords(t): return {w[:6] for w in norm(words2num(t)).split() if len(w) > 2 and w not in STOP}
+
+def grounded(sent, src_sents):
+    # share of a line's content words found in some 3-sentence window of the source
+    cw = cwords(sent)
+    if not cw: return True
+    best = 0
+    for i in range(len(src_sents)):
+        win = cwords(' '.join(src_sents[i:i + 3]))
+        best = max(best, len(cw & win) / len(cw))
+    return best >= .4
+
+def names_ok(sent, text):
+    # capitalized words mid-sentence (names/places) must appear in source
+    tl = text.lower()
+    for w in re.findall(r'(?<![.!?]\s)(?<!^)\b([A-Z][a-z]{2,})\b', sent):
+        if w.lower() not in tl: return w
+    return None
+
+def tidy(s):
+    # small model drifts from the shape -> coerce instead of reject
+    if isinstance(s.get('beats'), str): s['beats'] = re.split(r'(?<=[.?])\s+', s['beats'])
+    s['beats'] = [b for b in s.get('beats', []) if isinstance(b, str) and b.strip()][:3]
+    o, a = s.get('quiz_options') or [], s.get('quiz_answer')
+    if isinstance(a, str) and a in o: a = o.index(a)
+    if isinstance(a, int) and len(o) > 2 and 0 <= a < len(o):
+        other = next(x for i, x in enumerate(o) if i != a); o, a = ([o[a], other], 0) if a < 1 else ([other, o[a]], 1)
+    s['quiz_options'], s['quiz_answer'] = [str(x) for x in o], a
+    return s
+
+VERIFY = '''You are a strict fact checker. For each numbered STATEMENT, answer true only if the SOURCE text clearly supports it. If the SOURCE does not say it, or says something different, answer false.
+Return JSON: {{"results": [true or false for each statement, in order]}}
+
+SOURCE:
+{text}
+
+STATEMENTS:
+{stmts}'''
+
+def verify(s, text):
+    # 2nd pass: llm checks each claim against source at temp 0
+    ans = s['quiz_options'][s['quiz_answer']]
+    claims = [s['hook'], *s['beats'], f"The answer to \"{s['quiz_question']}\" is: {ans}", s['reveal']]
+    stmts = '\n'.join(f'{i + 1}. {c}' for i, c in enumerate(claims))
+    r = requests.post(OLLAMA, json=dict(model=MODEL, prompt=VERIFY.format(text=text[:6000], stmts=stmts), format='json',
+                                        stream=False, options=dict(temperature=0, num_ctx=8192)), timeout=600)
+    try: res = json.loads(r.json()['response']).get('results', [])
+    except (ValueError, KeyError, AttributeError): return 'verifier output unreadable'
+    if len(res) < len(claims): return 'verifier incomplete'
+    bad = [claims[i] for i, ok in enumerate(res[:len(claims)]) if ok is not True]
+    return f'verifier rejected: {bad[0][:60]}' if bad else None
+
+def check(s, text):
+    # -> error str or None. lines must be grounded in source; numbers + quiz answer must appear in it
+    need = ['title', 'hook', 'beats', 'quiz_question', 'quiz_options', 'quiz_answer', 'reveal']
+    if any(k not in s for k in need): return 'missing keys'
+    s = tidy(s)
+    if len(s['beats']) < 3 or len(s['quiz_options']) != 2 or s['quiz_answer'] not in (0, 1): return 'bad shape'
+    allt = ' '.join([s['hook'], *s['beats'], s['quiz_question'], *s['quiz_options'], s['reveal']])
+    if BLOCK.search(allt): return 'blocked word'
+    if HYPE.search(allt + ' ' + s['title']): return 'hype wording'
+    sents = re.split(r'(?<=[.!?])\s+', text)
+    for ln in [s['hook'], *s['beats'], s['reveal']]:
+        bad = names_ok(ln, text)
+        if bad: return f'name not in source: {bad}'
+        if not grounded(ln, sents): return f'not supported by source: {ln[:60]}'
+    src = words2num(text).replace(',', '')
+    for num in re.findall(r'\d[\d,.]*', words2num(allt)):
+        num = num.rstrip('.,').replace(',', '')
+        if num and num not in src: return f'number not in source: {num}'
+    ans = s['quiz_options'][s['quiz_answer']]
+    if not cwords(ans) <= cwords(text) and re.sub(r'\W', '', ans.lower()) not in re.sub(r'\W', '', text.lower()):
+        return f'answer not in source: {ans}'
+    if any(len(o) > 18 for o in s['quiz_options']): return 'option too long'
+    if len(s['hook'].split()) > 14: return 'hook too long'
+    # reveal must name the option marked correct
+    rv, o = s['reveal'].lower(), [x.lower() for x in s['quiz_options']]
+    a = s['quiz_answer']
+    if o[1 - a] in rv and o[a] not in rv: return 'quiz answer contradicts reveal'
+    return verify(s, text)
+
+def mark(sent, phrases):
+    for ph in phrases:
+        if ph and ph in sent and '[' not in ph: sent = sent.replace(ph, f'[y:{ph}]', 1); break
+    return re.sub(r'(?<![\w\[:])(\d[\d,.]*\d|\d)(?![\w\]])', lambda m: f'[r:{m.group(1)}]', sent)
+
+# ---------- footage (free only)
+def nasa_find(q):
+    toks = [t for t in q.lower().split() if len(t) > 2]
+    for mt in ('video', 'image'):
+        try: items = requests.get(f'{media.NASA}/search', params=dict(q=q, media_type=mt), headers=UA, timeout=30).json()['collection']['items']
+        except Exception: continue
+        for it in items[:15]:
+            d = it['data'][0]
+            if sum(t in d['title'].lower() for t in toks) >= max(1, len(toks) - 1):
+                return {'nasa': d['nasa_id'], 'size': 'medium' if mt == 'video' else 'large'}
+    return None
+
+FREE = re.compile(r'publicdomain|creativecommons\.org/licenses/by(-sa)?/', re.I)
+def ia_find(q):
+    for mt in ('movies', 'image'):
+        try:
+            docs = requests.get('https://archive.org/advancedsearch.php', headers=UA, timeout=30, params={
+                'q': f'({q}) AND mediatype:{mt} AND (licenseurl:*publicdomain* OR licenseurl:*licenses/by*)',
+                'fl[]': ['identifier', 'licenseurl', 'title'], 'rows': 10, 'output': 'json'}).json()['response']['docs']
+        except Exception: continue
+        for d in docs:
+            lic = d.get('licenseurl', '')
+            if not FREE.search(lic) or re.search(r'/by-(nc|nd)|/by-sa-nc', lic): continue
+            try: files = requests.get(f"https://archive.org/metadata/{d['identifier']}", headers=UA, timeout=30).json()['files']
+            except Exception: continue
+            ext = ('.mp4',) if mt == 'movies' else ('.jpg', '.jpeg', '.png')
+            ok = [f for f in files if f['name'].lower().endswith(ext) and 'thumb' not in f['name'].lower()
+                  and 0 < int(f.get('size', 0)) < 150e6]
+            if ok:
+                f = min(ok, key=lambda f: int(f['size']))
+                return {'ia': d['identifier'], 'file': f['name'], 'license': lic, 'artist': d.get('title', '')[:80]}
+    return None
+
+def footage(title, q, lead, space=False):
+    finds = ([lambda: nasa_find(q)] if space else []) + [lambda: ia_find(q), lambda: ia_find(title)]  # nasa only for space topics
+    for find in finds:
+        src = find()
+        if src:
+            try:
+                path, meta = media.get(src)
+                if Path(path).stat().st_size > 20000: return src, path
+            except BaseException as e: print('  footage fail', e)
+    if lead:   # wiki lead image via commons (often 429 here)
+        name = 'File:' + requests.utils.unquote(lead.split('?')[0].split('/')[-1])
+        try:
+            path, _ = media.fetch(name, 1600, tries=1); return {'commons': name, 'width': 1600}, path
+        except BaseException as e: print('  commons fail', e)
+    return {'card': True}, None
+
+def is_video(p): return p and p.lower().endswith(('.mp4', '.webm', '.ogv', '.mov'))
+
+def dur(p):
+    import subprocess
+    from engine.voice import FF
+    out = subprocess.run([FF, '-i', p], capture_output=True, text=True).stderr
+    m = re.search(r'Duration: (\d+):(\d+):([\d.]+)', out)
+    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
+
+# ---------- build topic json
+def build(title, text, s, src, path):
+    slug = re.sub(r'\W+', '-', title.lower()).strip('-')[:40]
+    lines = [s['hook'], *s['beats'][:3]]
+    years = [int(y) for y in re.findall(r'\b(1[0-9]{3}|20[0-2][0-9])\b', ' '.join(lines + [s['reveal']]))]
+    yr = years[0] if years else None
+    starts = [0] * 6
+    if is_video(path):
+        L = dur(path); a, b = L * .08, max(L * .85 - 6, L * .08 + 1)
+        starts = [round(a + (b - a) * i / 5, 1) for i in range(6)]
+    kbs = [[[.5, .5, 1], [.45, .45, 1.25]], [[.4, .5, 1.3], [.6, .5, 1.3]], [[.5, .4, 1.5], [.5, .55, 1.15]],
+           [[.6, .5, 1.1], [.4, .45, 1.35]], [[.5, .5, 1.6], [.5, .5, 1.9]], [[.5, .5, 1.9], [.5, .5, 1.2]]]
+    ph = s.get('key_phrases', [])
+    beats = []
+    for i, ln in enumerate(lines):
+        ys = re.findall(r'\b(1[0-9]{3}|20[0-2][0-9])\b', ln); yr = int(ys[0]) if ys else yr
+        b = {'text': mark(ln, ph), 'media': 'm', 'media_opts': {'start': starts[i], 'kb': kbs[i]}}
+        if yr: b['year'] = yr
+        if i == 0 and yr: b['stamp'] = str(yr)
+        beats.append(b)
+    q = {'options': [o.upper() for o in s['quiz_options']], 'answer': s['quiz_answer']}
+    beats.append({'text': 'Guess before the timer ends: ' + s['quiz_question'], 'media': 'm', 'overlay': 'quiz', 'quiz': q,
+                  'countdown': 3, 'media_opts': {'start': starts[4], 'kb': kbs[4]}, **({'year': yr} if yr else {})})
+    ans = s['quiz_options'][s['quiz_answer']]
+    rv = s['reveal'] if ans.lower() in s['reveal'].lower() else f'{ans}. {s["reveal"]}'
+    beats.append({'text': mark(rv, [ans]).replace(f'[y:{ans}]', f'[g:{ans}]', 1), 'media': 'm', 'overlay': 'quiz', 'quiz': q,
+                  'reveal': True, 'media_opts': {'start': starts[5], 'kb': kbs[5]}, **({'year': yr} if yr else {})})
+    m = dict(src)
+    if not is_video(path): m.setdefault('gray', False)
+    T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]), 'channel': CH,
+         'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+10%', 'auto': True,
+         'footer': 'Source: Wikipedia', 'media': {'m': m}, 'beats': beats,
+         'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
+    p = ROOT / 'topics' / 'auto' / f'{slug}.json'; p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(T, indent=2, ensure_ascii=False), encoding='utf-8')
+    return p
+
+def make(title):
+    title, text, lead = article(title)
+    if len(text) < 800: return print('  skip: short article')
+    if BLOCK.search(text[:2500]): return print('  skip: blocked topic')
+    for attempt in range(4):
+        try: s = llm(title, text)
+        except Exception as e: print('  llm error', e); continue
+        err = check(s, text)
+        if not err: break
+        print(f'  reject ({err})')
+    else: return None
+    space = len(re.findall(r'NASA|astronaut|spacecraft|orbit|rocket|Apollo|satellite', text)) >= 3
+    src, path = footage(title, s.get('footage_query') or title, lead, space)
+    try: requests.post(OLLAMA, json=dict(model=MODEL, keep_alive=0), timeout=30)  # free ram before render
+    except Exception: pass
+    p = build(title, text, s, src, path)
+    print('  script ok ->', p.name, '| footage:', next(iter(src)))
+    try: return render(str(p))
+    except BaseException:
+        for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)  # drop partial files
+        raise
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('-n', type=int, default=1); ap.add_argument('-t')
+    a = ap.parse_args()
+    todo = [a.t] if a.t else pick(a.n)
+    made = 0
+    for t in todo:
+        if made >= a.n: break
+        print('->', t)
+        try: out = make(t)
+        except Exception: traceback.print_exc(); out = None
+        DONE.open('a', encoding='utf-8').write(t + '\n')
+        if out: made += 1; print('  rendered', out)
+    if made:
+        import publish; publish.enqueue()
+    print(f'made {made}')

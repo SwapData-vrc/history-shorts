@@ -1,0 +1,79 @@
+name: shorts
+
+on:
+  schedule:
+    - cron: '25 */2 * * *'   # every 2h, utc
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OLLAMA_MODELS: /home/runner/.ollama/models
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: python deps
+        run: pip install -r requirements.txt
+
+      - name: restore model cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.ollama/models
+          key: ollama-gemma3-4b-v1
+
+      - name: ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama 2>/dev/null || true   # run our own server -> models land in OLLAMA_MODELS
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          ollama pull gemma3:4b
+
+      - name: make + upload one short
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: python -u cloud_run.py
+
+      - name: save topic history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add topics/auto_done.txt topics/auto/ 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "topic history"
+            git pull --rebase
+            git push
+          fi
+
+      - name: keep video for review (3 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: |
+            published/*.mp4
+            manual/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: ollama log on failure
+        if: failure()
+        run: tail -50 /tmp/ollama.log || true

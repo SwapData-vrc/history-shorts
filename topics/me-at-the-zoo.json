@@ -1,0 +1,91 @@
+{
+  "title": "The first YouTube video is 19 seconds long #shorts",
+  "description": "\"Me at the zoo\" was uploaded on April 23, 2005 by YouTube co-founder Jawed Karim. The San Diego Zoo's comment on it is the most-liked comment on YouTube.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+10%",
+  "footer": "Video: Jawed Karim, CC BY 3.0. Source: Wikipedia",
+  "media": {
+    "zoo": {
+      "yt": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "artist": "Jawed Karim",
+      "license": "Creative Commons Attribution 3.0 (per commons.wikimedia.org/wiki/File:Me_at_the_zoo.webm)"
+    }
+  },
+  "beats": [
+    {
+      "text": "This [r:19-second video] is how [y:YouTube] started.",
+      "media": "zoo",
+      "media_opts": {
+        "start": 0
+      },
+      "stamp": "APRIL 23, 2005",
+      "year": 2005
+    },
+    {
+      "text": "Co-founder [y:Jawed Karim] uploaded it on April 23, 2005, from the San Diego Zoo.",
+      "media": "zoo",
+      "media_opts": {
+        "start": 3
+      },
+      "year": 2005
+    },
+    {
+      "text": "His full review of the elephants: [r:really, really, really long trunks].",
+      "media": "zoo",
+      "media_opts": {
+        "start": 6
+      },
+      "year": 2005
+    },
+    {
+      "text": "It has more than [y:450 million views].",
+      "media": "zoo",
+      "media_opts": {
+        "start": 11
+      },
+      "stamp": "DEC 2026",
+      "year": 2026
+    },
+    {
+      "text": "Guess before the timer ends: who wrote YouTube's [y:most-liked comment]?",
+      "media": "zoo",
+      "media_opts": {
+        "start": 0
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "THE ZOO",
+          "MRBEAST"
+        ],
+        "answer": 0
+      },
+      "countdown": 3,
+      "year": 2020
+    },
+    {
+      "text": "[g:The San Diego Zoo,] on this video. About [y:4.8 million likes].",
+      "media": "zoo",
+      "media_opts": {
+        "start": 8
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "THE ZOO",
+          "MRBEAST"
+        ],
+        "answer": 0
+      },
+      "reveal": true,
+      "year": 2020
+    }
+  ],
+  "sources": [
+    "Me at the zoo — Wikipedia: https://en.wikipedia.org/wiki/Me_at_the_zoo"
+  ]
+}

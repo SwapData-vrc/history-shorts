@@ -1,0 +1,54 @@
+# one wikipedia article title per line. auto.py mixes these with wikipedia's "unusual articles" list
+# pop culture
+Steamboat Willie
+Me at the zoo
+Rubik's Cube
+Pac-Man
+Tetris
+Game Boy
+Teddy bear
+Barbie
+Lego
+Slinky
+Frisbee
+Play-Doh
+Monopoly (game)
+Mr. Potato Head
+Super Mario Bros.
+Nintendo
+Walkman
+Polaroid
+Emoji
+Happy Birthday to You
+Smiley
+Hello Kitty
+The Wizard of Oz (1939 film)
+King Kong (1933 film)
+Hollywood Sign
+# niche history
+Moon tree
+Apollo 14
+Apollo 12
+Great Molasses Flood
+Emu War
+Dancing plague of 1518
+Tanganyika laughter epidemic
+Year Without a Summer
+Great Stink
+Project Pigeon
+Ham (chimpanzee)
+Laika
+Voyager Golden Record
+Tunguska event
+Carrington Event
+Pneumatic tube mail
+Wright Flyer
+Mary Celeste
+Antikythera mechanism
+Library of Alexandria
+Great Wall of China
+Statue of Liberty
+Eiffel Tower
+Titanic
+Hindenburg disaster
+Kitty Hawk, North Carolina

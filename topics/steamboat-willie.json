@@ -1,0 +1,93 @@
+{
+  "title": "Mickey's debut wasn't his first cartoon #shorts",
+  "description": "Steamboat Willie (1928) is called Mickey Mouse's debut, but it was the third Mickey cartoon Disney made. It entered the US public domain on January 1, 2024.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+10%",
+  "music": "app",
+  "footer": "Film: public domain in the US. Source: Wikipedia",
+  "media": {
+    "film": {
+      "ia": "steamboatwillie_202604",
+      "file": "Steamboat_Willie_(1928)_by_Walt_Disney.mp4",
+      "license": "Public domain in the US (since Jan 1, 2024)",
+      "artist": "Walt Disney, Ub Iwerks",
+      "gray": true
+    }
+  },
+  "beats": [
+    {
+      "text": "Mickey Mouse's debut [r:wasn't his first cartoon].",
+      "media": "film",
+      "media_opts": {
+        "start": 0.5
+      },
+      "stamp": "NOV 18, 1928",
+      "year": 1928
+    },
+    {
+      "text": "[y:Steamboat Willie], from 1928, was the [r:third] one Disney made.",
+      "media": "film",
+      "media_opts": {
+        "start": 22
+      },
+      "year": 1928
+    },
+    {
+      "text": "The first two were silent, and [r:no one would distribute them]. This one had [y:synchronized sound].",
+      "media": "film",
+      "media_opts": {
+        "start": 38
+      },
+      "year": 1928
+    },
+    {
+      "text": "Walt Disney did [y:all the voices] himself.",
+      "media": "film",
+      "media_opts": {
+        "start": 53
+      },
+      "year": 1928
+    },
+    {
+      "text": "Guess before the timer ends: when did it enter the [y:public domain]?",
+      "media": "film",
+      "media_opts": {
+        "start": 16
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1984",
+          "2024"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "year": 2024
+    },
+    {
+      "text": "[g:2024,] after its copyright was [r:renewed or extended three times].",
+      "media": "film",
+      "media_opts": {
+        "start": 72
+      },
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1984",
+          "2024"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "year": 2024
+    }
+  ],
+  "sources": [
+    "Steamboat Willie — Wikipedia: https://en.wikipedia.org/wiki/Steamboat_Willie"
+  ]
+}

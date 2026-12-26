@@ -1,0 +1,16 @@
+# never commit credentials
+secrets/
+token*.json
+client_secret*.json
+*.pem
+.env
+# generated
+cache/
+out/
+queue/
+manual/
+published/
+music/
+*.log
+__pycache__/
+*.pyc
