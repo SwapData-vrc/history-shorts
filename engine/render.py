@@ -3,7 +3,7 @@ import json, re, subprocess, wave
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from . import draw as D, media, voice
+from . import draw as D, media, voice, music
 from .voice import FF, SR
 
 FPS = 30
@@ -162,6 +162,10 @@ def render(topic_path, out_dir='out'):
     mu = T.get('music', 'bed')
     if mu == 'app':      # keep sfx only; song gets added in the yt app
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False)
+    mcredit = None
+    if mu == 'library':  # cc-by track, credit in description
+        mp, mcredit = music.pick(slug)
+        if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * .28
     elif isinstance(mu, dict):   # royalty-free file from music/
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mu['file'], n) * mu.get('gain', .35)
     wav = out / f'{slug}.wav'; write_wav(wav, mix(vo, mus))
@@ -248,6 +252,7 @@ def render(topic_path, out_dir='out'):
     # description w/ sources + footage credits
     note = ['', 'POSTING NOTE: no song in this file. Post it from the YouTube app and add a sound there.'] if mu == 'app' else []
     lines = note + [T['title'], '', T.get('description', ''), '', 'Sources:'] + [f'- {s}' for s in T.get('sources', [])]
+    if mcredit: lines += ['', mcredit]
     lines += ['', 'Footage:'] + [f"- {c['title']} — {c.get('artist') or ''} ({c['license']}) {c.get('page', '')}"
                                  for c in credits.values()]
     (out / f'{slug}.txt').write_text('\n'.join(lines), encoding='utf-8')

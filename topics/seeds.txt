@@ -1,5 +1,119 @@
-# one wikipedia article title per line. auto.py mixes these with wikipedia's "unusual articles" list
-# pop culture
+# wikipedia article titles, grouped by "## category". auto.py rotates categories each hour
+# and ranks each list by wikipedia pageviews. "niche" comes from wikipedia's unusual-articles list automatically.
+# keep it safe: no drugs, alcohol, sex, graphic violence.
+
+## music
+Happy Birthday to You
+Für Elise
+Theremin
+Phonograph
+Compact Cassette
+Auto-Tune
+Kazoo
+Stradivarius
+Ludwig van Beethoven
+Wolfgang Amadeus Mozart
+Johann Sebastian Bach
+Louis Armstrong
+Piano
+Electric guitar
+Moog synthesizer
+Jukebox
+MTV
+The Star-Spangled Banner
+Jingle Bells
+Rickrolling
+Gangnam Style
+Earworm
+Bagpipes
+Didgeridoo
+Musical saw
+Glass harmonica
+Nokia tune
+Vinyl record
+Metronome
+Stairway to Heaven
+Bohemian Rhapsody
+Michael Jackson's Thriller (music video)
+Fantasia (1940 film)
+Barbershop music
+Gramophone record
+
+## film
+A Trip to the Moon
+The Great Train Robbery (1903 film)
+Nosferatu
+Metropolis (1927 film)
+The Jazz Singer
+Charlie Chaplin
+Buster Keaton
+The General (1926 film)
+Safety Last!
+Hollywood Sign
+Academy Awards
+Technicolor
+Drive-in theater
+Wilhelm scream
+Kuleshov effect
+Roundhay Garden Scene
+L'Arrivée d'un train en gare de La Ciotat
+Auguste and Louis Lumière
+Georges Méliès
+King Kong (1933 film)
+The Wizard of Oz (1939 film)
+Snow White and the Seven Dwarfs (1937 film)
+Star Wars (film)
+Jurassic Park (film)
+Toy Story
+Godzilla (1954 film)
+Pixar
+Walt Disney
+Alfred Hitchcock
+Frankenstein (1931 film)
+Casablanca (film)
+Citizen Kane
+Dracula (1931 film)
+Popcorn
+Movie theater
+
+## human impact
+Great Pacific garbage patch
+Ozone depletion
+Montreal Protocol
+Aral Sea
+Dust Bowl
+Light pollution
+Space debris
+Kessler syndrome
+Panama Canal
+Suez Canal
+Great Green Wall (Africa)
+Three Gorges Dam
+Hoover Dam
+Chernobyl Exclusion Zone
+Passenger pigeon
+Dodo
+Rabbits in Australia
+Cane toads in Australia
+Tetraethyllead
+Plastic pollution
+History of wolves in Yellowstone
+Zuiderzee Works
+Palm Jumeirah
+Svalbard Global Seed Vault
+Antarctic Treaty System
+Great Wall of China
+Golden Gate Bridge
+Channel Tunnel
+Burj Khalifa
+International Space Station
+Interstate Highway System
+Electrification
+Green Revolution
+Smallpox
+Polio vaccine
+
+## pop culture
 Steamboat Willie
 Me at the zoo
 Rubik's Cube
@@ -15,17 +129,34 @@ Play-Doh
 Monopoly (game)
 Mr. Potato Head
 Super Mario Bros.
-Nintendo
 Walkman
 Polaroid
 Emoji
-Happy Birthday to You
 Smiley
 Hello Kitty
-The Wizard of Oz (1939 film)
-King Kong (1933 film)
-Hollywood Sign
-# niche history
+Rubber duck
+Yo-yo
+Hula hoop
+Tamagotchi
+Pokémon
+Minecraft
+Hashtag
+Selfie
+Doge (meme)
+Nyan Cat
+Grumpy Cat
+Ice Bucket Challenge
+Garden gnome
+Lava lamp
+Fidget spinner
+Silly Putty
+Etch A Sketch
+Magic 8 Ball
+Pez
+Furby
+Beanie Babies
+
+## history
 Moon tree
 Apollo 14
 Apollo 12
@@ -46,9 +177,14 @@ Wright Flyer
 Mary Celeste
 Antikythera mechanism
 Library of Alexandria
-Great Wall of China
 Statue of Liberty
 Eiffel Tower
 Titanic
 Hindenburg disaster
-Kitty Hawk, North Carolina
+Pompeii
+Terracotta Army
+Rosetta Stone
+Stonehenge
+Machu Picchu
+Leaning Tower of Pisa
+Mount Rushmore

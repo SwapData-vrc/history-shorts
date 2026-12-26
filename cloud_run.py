@@ -17,7 +17,7 @@ def main():
     made = None
     for t in auto.pick(2)[:MAX_TOPICS]:
         print('->', t, flush=True)
-        try: made = auto.make(t)
+        try: made = auto.make(t, auto.CUR_CAT)
         except Exception: traceback.print_exc(); made = None
         with auto.DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')   # never retry same topic
         if made: break

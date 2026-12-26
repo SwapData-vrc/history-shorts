@@ -54,17 +54,65 @@ def unusual():
     cache.parent.mkdir(exist_ok=True); cache.write_text(json.dumps(out), encoding='utf-8')
     return out
 
-def pick(n):
+CUR_CAT = ''
+BAD_TITLE = re.compile(r'death|dead|killed|kill|murder|crime|disaster|war crime|conspirac|insemination|sexual|mating|genital|penis|vagin|breast|orgasm|fetish|erotic|nude|brothel|drug|alcohol|beer|wine|cannabis|suicide|torture', re.I)
+
+def seeds():
+    # seeds.txt: "## category" headers, one wiki title per line
+    cats, cur = {}, 'misc'
+    for l in SEEDS.read_text(encoding='utf-8').splitlines():
+        l = l.strip()
+        if l.startswith('##'): cur = l.strip('# ').lower(); continue
+        if l and not l.startswith('#'): cats.setdefault(cur, []).append(l)
+    return cats
+
+def views(titles):
+    # 60-day wikipedia pageviews = popularity proxy. cached 1 day
+    import time, datetime as dt
+    cp = ROOT / 'cache' / 'pageviews.json'; cp.parent.mkdir(exist_ok=True)
+    c = json.loads(cp.read_text()) if cp.exists() else {}
+    now = time.time(); end = dt.date.today(); start = end - dt.timedelta(days=60)
+    from concurrent.futures import ThreadPoolExecutor
+    def get(t):
+        u = ('https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'
+             f"{requests.utils.quote(t.replace(' ', '_'), safe='')}/daily/{start:%Y%m%d}/{end:%Y%m%d}")
+        for i in range(3):
+            try:
+                r = requests.get(u, headers=UA, timeout=15)
+                if r.status_code == 429: time.sleep(2 + 2 * i); continue
+                return t, sum(x['views'] for x in r.json().get('items', []))
+            except Exception: time.sleep(1)
+        return t, None
+    todo = [t for t in titles if not (t in c and now - c[t][1] < 86400)]
+    with ThreadPoolExecutor(4) as ex:
+        for t, v in ex.map(get, todo):
+            if v is not None: c[t] = [v, now]   # failures not cached -> retried next run
+    cp.write_text(json.dumps(c))
+    return {t: c.get(t, [0])[0] for t in titles}
+
+def pick(n, cat=None):
+    # rotate category by hour, rank its unused topics by popularity, weighted pick from the top
+    import datetime as dt
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
-    seeds = [l.strip() for l in SEEDS.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
-    pool = [t for t in seeds if t not in done]; random.shuffle(pool)
-    bad_title = re.compile(r'death|dead|killed|kill|murder|crime|disaster|war crime|conspirac', re.I)
-    odd = [t for t in unusual() if t not in done and not BLOCK.search(t) and not bad_title.search(t)]; random.shuffle(odd)
-    mix = []
-    while (pool or odd) and len(mix) < n * 4:   # extras: some get rejected
-        if pool: mix.append(pool.pop())
-        if odd: mix.append(odd.pop())
-    return mix
+    cats = seeds()
+    cats['niche'] = [t for t in unusual() if not BLOCK.search(t) and not BAD_TITLE.search(t)]
+    order = ['music', 'film', 'human impact', 'pop culture', 'history', 'niche']
+    order = [c for c in order if c in cats] + [c for c in cats if c not in order]
+    global CUR_CAT
+    if not cat: cat = order[dt.datetime.utcnow().hour % len(order)]
+    CUR_CAT = cat
+    out = []
+    for c in [cat] + [x for x in order if x != cat]:   # fall through if category used up
+        pool = [t for t in cats.get(c, []) if t not in done]
+        if c == 'niche': pool = random.sample(pool, min(30, len(pool)))
+        if not pool: continue
+        v = views(pool)
+        ranked = sorted(pool, key=lambda t: -v[t])
+        top = ranked[:8]; random.shuffle(top)
+        out += sorted(top, key=lambda t: -v[t] * random.uniform(.6, 1.4)) + ranked[8:]
+        print(f'category: {c} | top: ' + ', '.join(f'{t} ({v[t]:,})' for t in ranked[:3]))
+        if len(out) >= n * 6: break
+    return out
 
 def article(title):
     j = wiki(action='query', prop='extracts|pageimages', explaintext=1, titles=title, redirects=1, piprop='original')
@@ -77,8 +125,8 @@ PROMPT = '''You write scripts for a 25-second educational YouTube Short. Use ONL
 Plain wording, short sentences, like a person telling a friend a surprising fact. No hype words (no "insane", "mind-blowing", "you won't believe").
 
 Return JSON with these keys:
-"title": video title under 60 characters, no emojis
-"hook": the single most surprising fact, max 12 words. This is the first line viewers see.
+"title": video title under 60 characters, no emojis. Make people curious without lying, e.g. "The song that was copyrighted for 80 years"
+"hook": the single most surprising fact, max 12 words. This is the first line viewers see and decides if they keep watching. Good hook patterns: a contrast ("X was invented to do Y, not Z"), a specific number ("It took 2,000 people to..."), something familiar with a surprising origin ("Your ... started as ..."). Do not start with "Did you know".
 "beats": list of exactly 3 short sentences (max 12 words each) that explain the story in order. Do not repeat the hook.
 "quiz_question": a question about a fact in the SOURCE, max 8 words
 "quiz_options": list of 2 short answers, each max 12 characters, one correct
@@ -235,21 +283,44 @@ def ia_find(q):
                 return {'ia': d['identifier'], 'file': f['name'], 'license': lic, 'artist': d.get('title', '')[:80]}
     return None
 
+SKIP_IMG = re.compile(r'logo|icon|flag|map|symbol|signature|seal|coat.of.arms|commons-|wikiquote|wiktionary|edit-|'
+                      r'question.book|ambox|portal|disambig|stub|padlock|crystal|nuvola|folder|speaker', re.I)
+
+def article_images(title, lead=None, k=6):
+    # free photos from the article: must live on commons (enwiki-only files = non-free, skipped)
+    try: imgs = [i['title'] for pg in wiki(action='query', prop='images', titles=title, imlimit=60, redirects=1)['query']['pages'].values()
+                 for i in pg.get('images', [])]
+    except Exception: return []
+    if lead: imgs.insert(0, 'File:' + requests.utils.unquote(lead.split('?')[0].split('/')[-1]).replace('_', ' '))
+    imgs = [t for t in dict.fromkeys(imgs) if re.search(r'\.(jpe?g|png)$', t, re.I) and not SKIP_IMG.search(t)][:25]
+    if not imgs: return []
+    try:
+        r = requests.get(media.API, params=dict(action='query', prop='imageinfo', iiprop='size|mime', titles='|'.join(imgs),
+                                                format='json'), headers=UA, timeout=30).json()
+        pages = r['query']['pages'].values()
+    except Exception: return []
+    ok = {p['title'] for p in pages if 'imageinfo' in p and 'missing' not in p
+          and p['imageinfo'][0]['width'] >= 700 and p['imageinfo'][0]['height'] >= 450}
+    out = []
+    for t in imgs:
+        if t not in ok or len(out) >= k: continue
+        try: path, _ = media.fetch(t, 1600, tries=1); out.append(({'commons': t, 'width': 1600}, path))
+        except BaseException as e: print('  img fail', t[:50], str(e)[:60])
+    return out
+
 def footage(title, q, lead, space=False):
+    # -> list of (src, path): a video clip if a free one exists, then article photos. card if nothing
+    pool = []
     finds = ([lambda: nasa_find(q)] if space else []) + [lambda: ia_find(q), lambda: ia_find(title)]  # nasa only for space topics
     for find in finds:
         src = find()
         if src:
             try:
                 path, meta = media.get(src)
-                if Path(path).stat().st_size > 20000: return src, path
+                if Path(path).stat().st_size > 20000: pool.append((src, path)); break
             except BaseException as e: print('  footage fail', e)
-    if lead:   # wiki lead image via commons (often 429 here)
-        name = 'File:' + requests.utils.unquote(lead.split('?')[0].split('/')[-1])
-        try:
-            path, _ = media.fetch(name, 1600, tries=1); return {'commons': name, 'width': 1600}, path
-        except BaseException as e: print('  commons fail', e)
-    return {'card': True}, None
+    pool += article_images(title, lead, 6 - len(pool))
+    return pool or [({'card': True}, None)]
 
 def is_video(p): return p and p.lower().endswith(('.mp4', '.webm', '.ogv', '.mov'))
 
@@ -261,43 +332,46 @@ def dur(p):
     return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
 
 # ---------- build topic json
-def build(title, text, s, src, path):
+def build(title, text, s, pool, cat=''):
     slug = re.sub(r'\W+', '-', title.lower()).strip('-')[:40]
     lines = [s['hook'], *s['beats'][:3]]
     years = [int(y) for y in re.findall(r'\b(1[0-9]{3}|20[0-2][0-9])\b', ' '.join(lines + [s['reveal']]))]
     yr = years[0] if years else None
+    # beat i -> pool[i % len]; video clips get spread start points
+    mkeys = [f'm{j}' for j in range(len(pool))]
     starts = [0] * 6
-    if is_video(path):
-        L = dur(path); a, b = L * .08, max(L * .85 - 6, L * .08 + 1)
+    vids = [p for _, p in pool if is_video(p)]
+    if vids:
+        L = dur(vids[0]); a, b = L * .08, max(L * .85 - 6, L * .08 + 1)
         starts = [round(a + (b - a) * i / 5, 1) for i in range(6)]
+    mk = lambda i: mkeys[i % len(mkeys)]
     kbs = [[[.5, .5, 1], [.45, .45, 1.25]], [[.4, .5, 1.3], [.6, .5, 1.3]], [[.5, .4, 1.5], [.5, .55, 1.15]],
            [[.6, .5, 1.1], [.4, .45, 1.35]], [[.5, .5, 1.6], [.5, .5, 1.9]], [[.5, .5, 1.9], [.5, .5, 1.2]]]
     ph = s.get('key_phrases', [])
     beats = []
     for i, ln in enumerate(lines):
         ys = re.findall(r'\b(1[0-9]{3}|20[0-2][0-9])\b', ln); yr = int(ys[0]) if ys else yr
-        b = {'text': mark(ln, ph), 'media': 'm', 'media_opts': {'start': starts[i], 'kb': kbs[i]}}
+        b = {'text': mark(ln, ph), 'media': mk(i), 'media_opts': {'start': starts[i], 'kb': kbs[i]}}
         if yr: b['year'] = yr
         if i == 0 and yr: b['stamp'] = str(yr)
         beats.append(b)
     q = {'options': [o.upper() for o in s['quiz_options']], 'answer': s['quiz_answer']}
-    beats.append({'text': 'Quick guess: ' + s['quiz_question'], 'media': 'm', 'overlay': 'quiz', 'quiz': q,
+    beats.append({'text': 'Quick guess: ' + s['quiz_question'], 'media': mk(4), 'overlay': 'quiz', 'quiz': q,
                   'countdown': 3, 'media_opts': {'start': starts[4], 'kb': kbs[4]}, **({'year': yr} if yr else {})})
     ans = s['quiz_options'][s['quiz_answer']]
     rv = s['reveal'] if ans.lower() in s['reveal'].lower() else f'{ans}. {s["reveal"]}'
-    beats.append({'text': mark(rv, [ans]).replace(f'[y:{ans}]', f'[g:{ans}]', 1), 'media': 'm', 'overlay': 'quiz', 'quiz': q,
+    beats.append({'text': mark(rv, [ans]).replace(f'[y:{ans}]', f'[g:{ans}]', 1), 'media': mk(5), 'overlay': 'quiz', 'quiz': q,
                   'reveal': True, 'media_opts': {'start': starts[5], 'kb': kbs[5]}, **({'year': yr} if yr else {})})
-    m = dict(src)
-    if not is_video(path): m.setdefault('gray', False)
+    media_d = {k: dict(src) for k, (src, _) in zip(mkeys, pool)}
     T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]), 'channel': CH,
-         'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True,
-         'footer': 'Source: Wikipedia', 'media': {'m': m}, 'beats': beats,
+         'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True, 'category': cat, 'music': 'library',
+         'footer': 'Source: Wikipedia', 'media': media_d, 'beats': beats,
          'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
     p = ROOT / 'topics' / 'auto' / f'{slug}.json'; p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(T, indent=2, ensure_ascii=False), encoding='utf-8')
     return p
 
-def make(title):
+def make(title, cat=''):
     title, text, lead = article(title)
     if len(text) < 800: return print('  skip: short article')
     if BLOCK.search(text[:2500]): return print('  skip: blocked topic')
@@ -309,11 +383,11 @@ def make(title):
         print(f'  reject ({err})')
     else: return None
     space = len(re.findall(r'NASA|astronaut|spacecraft|orbit|rocket|Apollo|satellite', text)) >= 3
-    src, path = footage(title, s.get('footage_query') or title, lead, space)
+    pool = footage(title, s.get('footage_query') or title, lead, space)
     try: requests.post(OLLAMA, json=dict(model=MODEL, keep_alive=0), timeout=30)  # free ram before render
     except Exception: pass
-    p = build(title, text, s, src, path)
-    print('  script ok ->', p.name, '| footage:', next(iter(src)))
+    p = build(title, text, s, pool, cat)
+    print('  script ok ->', p.name, '| footage:', ', '.join(next(iter(x)) for x, _ in pool))
     try: return render(str(p))
     except BaseException:
         for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)  # drop partial files
