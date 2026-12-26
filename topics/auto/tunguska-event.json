@@ -1,0 +1,163 @@
+{
+  "title": "Giant Explosion in Siberia #shorts",
+  "description": "A large explosion occurred in Central Siberia in 1908. It happened near the Podkamennaya Tunguska River. The shock wave caused damage within a 200 km area. It was recorded by seismic stations worldwide. Scientists believe it was an aerial meteor air burst. It released energy equivalent to 10 to 15 megatons of TNT.",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+10%",
+  "auto": true,
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m": {
+      "commons": "File:Tunguska_Ereignis-1.jpg",
+      "width": 1600,
+      "gray": false
+    }
+  },
+  "beats": [
+    {
+      "text": "A massive explosion rocked Siberia in [r:1908]. It's still a mystery.",
+      "media": "m",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1908,
+      "stamp": "1908"
+    },
+    {
+      "text": "A [y:large explosion] occurred in Central Siberia in [r:1908]. It happened near the Podkamennaya Tunguska River.",
+      "media": "m",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1908
+    },
+    {
+      "text": "The shock wave caused damage within a [r:200] km area. It was recorded by seismic stations worldwide.",
+      "media": "m",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1908
+    },
+    {
+      "text": "Scientists believe it was an [y:aerial meteor air burst]. It released energy equivalent to [r:10] to [r:15] megatons of TNT.",
+      "media": "m",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1908
+    },
+    {
+      "text": "Guess before the timer ends: What type of explosion is most likely responsible for the Tunguska event?",
+      "media": "m",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ASTEROID IMPACT",
+          "VOLCANIC ERUPTION"
+        ],
+        "answer": 0
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 1908
+    },
+    {
+      "text": "[g:Asteroid impact]. Scientists believe it was an aerial meteor air burst. This is because the energy released matched that of a meteor explosion.",
+      "media": "m",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "ASTEROID IMPACT",
+          "VOLCANIC ERUPTION"
+        ],
+        "answer": 0
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 1908
+    }
+  ],
+  "sources": [
+    "Tunguska event — Wikipedia: https://en.wikipedia.org/wiki/Tunguska_event"
+  ]
+}
