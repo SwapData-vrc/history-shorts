@@ -164,7 +164,7 @@ def render(topic_path, out_dir='out'):
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False)
     mcredit = None
     if mu == 'library':  # cc-by track, credit in description
-        mp, mcredit = music.pick(slug)
+        mp, mcredit = music.pick(slug, T.get('music_track'))
         if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * .28
     elif isinstance(mu, dict):   # royalty-free file from music/
         mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mu['file'], n) * mu.get('gain', .35)

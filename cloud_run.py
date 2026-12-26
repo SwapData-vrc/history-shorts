@@ -1,5 +1,5 @@
-# gh actions entry: make 1 video, upload it. oauth via env (YT_CLIENT_SECRET, YT_TOKEN json strings)
-import os, sys, traceback
+# gh actions entry: refresh view stats, make 1 short (+ meme comp every 12h), upload. oauth via env
+import os, sys, time, traceback, datetime as dt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -8,23 +8,54 @@ for env, fn in (('YT_CLIENT_SECRET', 'client_secret.json'), ('YT_TOKEN', 'token.
     v = os.environ.get(env, '').strip()
     if v: (SEC / fn).write_text(v, encoding='utf-8')
 
-import auto, publish
+import auto, publish, stats, meme
 
 MAX_TOPICS = 6
+QUOTA = ROOT / 'topics' / 'quota_hit.txt'
+
+def quota_blocked():
+    # yt upload quota resets at midnight pacific
+    try: hit = float(QUOTA.read_text().strip())
+    except Exception: return False
+    from zoneinfo import ZoneInfo
+    pt = dt.datetime.now(ZoneInfo('America/Los_Angeles'))
+    return hit >= pt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+
+def upload(topic, cat):
+    publish.enqueue()          # song-in-app videos -> manual/, never uploaded here
+    if not list(publish.Q.glob('*.mp4')): return print('nothing uploadable')
+    r = publish.upload_next()
+    if r: stats.record(r[0], topic, cat, r[1].replace(' #shorts', '')); return True
+    return False
 
 def main():
     if not (SEC / 'token.json').exists(): sys.exit('YT_TOKEN secret missing')
+    if quota_blocked(): return print('upload limit hit today, skip until midnight pacific')
+    try:
+        for r in stats.scored(stats.refresh())[:8]:
+            print(f"  {r['views']:>6} views {r['rate']:6.1f}/h  {r['cat']:<12} {r['title']}")
+    except Exception as e: print('stats fail', str(e)[:80])
+
+    if meme.due():
+        print('-> meme compilation', flush=True)
+        try:
+            if meme.make():
+                meme.mark_made()
+                if upload('memes', 'memes') is False: return   # quota
+        except Exception: traceback.print_exc()
+
     made = None
     for t in auto.pick(2)[:MAX_TOPICS]:
         print('->', t, flush=True)
-        try: made = auto.make(t, auto.CUR_CAT)
+        try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT))
         except Exception: traceback.print_exc(); made = None
         with auto.DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')   # never retry same topic
         if made: break
     if not made: sys.exit('no video made this run')
-    publish.enqueue()          # song-in-app videos -> manual/, never uploaded here
-    if not list(publish.Q.glob('*.mp4')): sys.exit('nothing uploadable this run')
-    publish.upload_next()      # prints "posted ... -> https://youtube.com/shorts/<id>"
+    ok = upload(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT))
+    if ok is False:   # quota -> let this topic come back later
+        lines = auto.DONE.read_text(encoding='utf-8').splitlines()
+        if lines and lines[-1] == t: auto.DONE.write_text('\n'.join(lines[:-1]) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':
     main()

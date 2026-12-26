@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # self-dispatch backup
 
 concurrency:
   group: shorts
@@ -15,11 +16,14 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       OLLAMA_MODELS: /home/runner/.ollama/models
       PYTHONIOENCODING: utf-8
     steps:
+      - name: start time
+        run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -45,7 +49,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
           ollama pull gemma3:4b
 
-      - name: make + upload one short
+      - name: make + upload (short, memes every 12h)
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}
@@ -56,7 +60,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add topics/auto_done.txt topics/auto/ 2>/dev/null || true
+          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/stats.json topics/meme_done.txt topics/meme_last.txt topics/quota_hit.txt; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "topic history"
             git pull --rebase
@@ -77,3 +83,17 @@ jobs:
       - name: ollama log on failure
         if: failure()
         run: tail -50 /tmp/ollama.log || true
+
+      # backup timer: github cron never fired on this repo. wait out the hour, then queue the next run.
+      # stops chaining once a real scheduled run shows up (cron working again).
+      - name: queue next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          recent=$(gh run list -R "$GITHUB_REPOSITORY" -w shorts.yml -e schedule -L 5 --json createdAt             -q "[.[] | select((now - (.createdAt | fromdateiso8601)) < 7200)] | length")
+          if [ "${recent:-0}" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "schedule" ]; then echo "cron alive, stop chain"; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then echo "cron run, no chain"; exit 0; fi
+          wait=$(( 3600 - ($(date +%s) - START) ))
+          if [ $wait -gt 0 ]; then echo "sleep $wait s"; sleep $wait; fi
+          gh workflow run shorts.yml -R "$GITHUB_REPOSITORY" --ref master

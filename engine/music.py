@@ -23,9 +23,10 @@ def get(name):
         out.write_bytes(r.content)
     return out
 
-def pick(seed):
+def pick(seed, prefer=None):
     # -> (path, credit). stable per video, tries others if a download fails
     names = TRACKS[:]; random.Random(hashlib.sha1(seed.encode()).hexdigest()).shuffle(names)
+    if prefer in names: names.remove(prefer); names.insert(0, prefer)
     for n in names:
         try: return get(n), credit(n)
         except Exception as e: print('  music fail', n, str(e)[:60])

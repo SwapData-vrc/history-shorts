@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SEC, OUT, Q, MAN, PUB = (ROOT / d for d in ('secrets', 'out', 'queue', 'manual', 'published'))
-SCOPES = ['https://www.googleapis.com/auth/youtube.upload']
+SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly']  # readonly -> view counts
 LOG = ROOT / 'publish.log'
 
 def log(msg):
@@ -20,7 +20,7 @@ def creds():
     from google.auth.transport.requests import Request
     tok = SEC / 'token.json'
     if not tok.exists(): sys.exit('run: python publish.py auth')
-    c = Credentials.from_authorized_user_file(str(tok), SCOPES)
+    c = Credentials.from_authorized_user_file(str(tok))   # token's own scopes (upload, + readonly after re-auth)
     if not c.valid:
         c.refresh(Request()); tok.write_text(c.to_json())
     return c
@@ -60,16 +60,24 @@ def upload_next():
                              tags=['history', 'shorts']),
                 status=dict(privacyStatus='public', selfDeclaredMadeForKids=False,
                             containsSyntheticMedia=False))  # generic tts narrator, no real person/event faked -> no label (user choice)
+    from googleapiclient.errors import HttpError
     mf = MediaFileUpload(str(mp4), chunksize=-1, resumable=True)
     req = yt.videos().insert(part='snippet,status', body=body, media_body=mf)
     resp = None
-    while resp is None: _, resp = req.next_chunk()
+    try:
+        while resp is None: _, resp = req.next_chunk()
+    except HttpError as e:
+        if 'quota' in str(e).lower() or 'uploadLimitExceeded' in str(e):
+            log(f'daily upload limit hit, {mp4.name} stays queued'); (ROOT / 'topics' / 'quota_hit.txt').write_text(str(datetime.datetime.utcnow().timestamp()))
+            return None
+        raise
     log(f"posted {mp4.name} -> https://youtube.com/shorts/{resp['id']} (status: {resp['status']['privacyStatus']})")
     try: mf.stream().close()   # uploader keeps the file open -> windows can't move it
     except Exception: pass
     del req, mf
     PUB.mkdir(exist_ok=True)
     for f in (mp4, txt): shutil.move(str(f), PUB / f.name)
+    return resp['id'], title
 
 def status():
     for d in (Q, MAN, PUB):

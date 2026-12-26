@@ -91,18 +91,32 @@ def views(titles):
     cp.write_text(json.dumps(c))
     return {t: c.get(t, [0])[0] for t in titles}
 
+TOPIC_CAT = {}   # topic -> category it was picked from
+
 def pick(n, cat=None):
-    # rotate category by hour, rank its unused topics by popularity, weighted pick from the top
-    import datetime as dt
+    # category weighted by our own views (25% explore), half the time chase "more like" our hits,
+    # rank unused topics by wikipedia popularity, weighted pick from the top
+    import stats
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
     cats = seeds()
     cats['niche'] = [t for t in unusual() if not BLOCK.search(t) and not BAD_TITLE.search(t)]
     order = ['music', 'film', 'human impact', 'pop culture', 'history', 'niche']
     order = [c for c in order if c in cats] + [c for c in cats if c not in order]
     global CUR_CAT
-    if not cat: cat = order[dt.datetime.utcnow().hour % len(order)]
+    why = 'given'
+    if not cat: cat, why = stats.pick_cat(order)
     CUR_CAT = cat
     out = []
+    win = stats.winners()
+    if win and random.random() < .5:   # adapt: topics like what already got views
+        w = random.choice(win)
+        rel = [t for t in stats.related(w['topic']) if t not in done]
+        if rel:
+            v = views(rel); rel = sorted(rel, key=lambda t: -v[t])[:6]
+            CUR_CAT = w['cat']; out += rel
+            for t in rel: TOPIC_CAT[t] = w['cat']
+            print(f"like hit: {w['title']} ({w['views']} views) -> " + ', '.join(rel[:3]))
+    print(f'category: {cat} ({why})')
     for c in [cat] + [x for x in order if x != cat]:   # fall through if category used up
         pool = [t for t in cats.get(c, []) if t not in done]
         if c == 'niche': pool = random.sample(pool, min(30, len(pool)))
@@ -110,7 +124,9 @@ def pick(n, cat=None):
         v = views(pool)
         ranked = sorted(pool, key=lambda t: -v[t])
         top = ranked[:8]; random.shuffle(top)
-        out += sorted(top, key=lambda t: -v[t] * random.uniform(.6, 1.4)) + ranked[8:]
+        add = sorted(top, key=lambda t: -v[t] * random.uniform(.6, 1.4)) + ranked[8:]
+        for t in add: TOPIC_CAT.setdefault(t, c)
+        out += add
         print(f'category: {c} | top: ' + ', '.join(f'{t} ({v[t]:,})' for t in ranked[:3]))
         if len(out) >= n * 6: break
     return out
@@ -139,8 +155,18 @@ Return JSON with these keys:
 SOURCE ({title}):
 {text}'''
 
+def hit_titles():
+    # our best titles so far -> style examples for the model
+    try:
+        import stats
+        w = stats.winners(3)
+    except Exception: return ''
+    if not w: return ''
+    return ('\nTitles that got the most views on this channel (copy the style, not the facts): '
+            + '; '.join(f'"{r["title"]}"' for r in w) + '\n')
+
 def llm(title, text):
-    r = requests.post(OLLAMA, json=dict(model=MODEL, prompt=PROMPT.format(title=title, text=text[:6000]),
+    r = requests.post(OLLAMA, json=dict(model=MODEL, prompt=PROMPT.format(title=title, text=text[:6000]).replace('\nSOURCE (', hit_titles() + '\nSOURCE (', 1),
                                         format='json', stream=False, options=dict(temperature=.6, num_ctx=8192)),
                       timeout=600)
     try: return json.loads(r.json()['response'])
