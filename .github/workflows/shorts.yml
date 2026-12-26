@@ -34,13 +34,19 @@ jobs:
       - name: python deps
         run: pip install -r requirements.txt
 
+      - name: upload slot open?
+        id: gate
+        run: python cloud_run.py gate
+
       - name: restore model cache
+        if: steps.gate.outputs.go == 'true'
         uses: actions/cache@v4
         with:
           path: /home/runner/.ollama/models
           key: ollama-gemma3-4b-v1
 
       - name: ollama
+        if: steps.gate.outputs.go == 'true'
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           sudo systemctl stop ollama 2>/dev/null || true   # run our own server -> models land in OLLAMA_MODELS
@@ -49,7 +55,8 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
           ollama pull gemma3:4b
 
-      - name: make + upload (short, memes every 12h)
+      - name: make + upload (short, or meme comp every 8h)
+        if: steps.gate.outputs.go == 'true'
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}

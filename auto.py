@@ -99,8 +99,8 @@ def pick(n, cat=None):
     import stats
     done = set(DONE.read_text(encoding='utf-8').splitlines()) if DONE.exists() else set()
     cats = seeds()
-    cats['niche'] = [t for t in unusual() if not BLOCK.search(t) and not BAD_TITLE.search(t)]
-    order = ['music', 'film', 'human impact', 'pop culture', 'history', 'niche']
+    cats['niche'] = cats.get('niche', []) + [t for t in unusual() if not BLOCK.search(t) and not BAD_TITLE.search(t)]
+    order = ['internet', 'gaming', 'pop culture', 'famous events', 'niche', 'film', 'music', 'history', 'human impact']
     order = [c for c in order if c in cats] + [c for c in cats if c not in order]
     global CUR_CAT
     why = 'given'
@@ -139,7 +139,8 @@ def article(title):
 
 # ---------- script
 PROMPT = '''You write scripts for a 25-second educational YouTube Short. Use ONLY facts stated in the SOURCE text. Do not add any fact, number, name or date that is not in the SOURCE.
-Plain wording, short sentences, like a person telling a friend a surprising fact. No hype words (no "insane", "mind-blowing", "you won't believe").
+Plain wording, short sentences, like a person telling a friend a surprising fact.
+Lead with the strangest, least-known specific detail in the SOURCE, not the basic summary everyone already knows. No hype words (no "insane", "mind-blowing", "you won't believe").
 
 Return JSON with these keys:
 "title": video title under 60 characters, no emojis. Make people curious without lying, e.g. "The song that was copyrighted for 80 years"

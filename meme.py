@@ -9,7 +9,7 @@ from engine.render import render
 ROOT = Path(__file__).resolve().parent
 DONE = ROOT / 'topics' / 'meme_done.txt'
 LAST = ROOT / 'topics' / 'meme_last.txt'
-EVERY_H = 12          # twice a day
+EVERY_H = 8           # 3x a day
 N_MEMES = 8
 UPBEAT = ['Monkeys Spinning Monkeys', 'Fluffing a Duck', 'Sneaky Snitch', 'Pixel Peeker Polka - faster', 'Hep Cats']
 

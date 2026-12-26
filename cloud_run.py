@@ -21,6 +21,22 @@ def quota_blocked():
     pt = dt.datetime.now(ZoneInfo('America/Los_Angeles'))
     return hit >= pt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
 
+DAILY = int(os.environ.get('DAILY_UPLOADS', '6'))   # 10k units/day / 1600 per upload -> 6
+GAP_H = 24 / DAILY - .5                                # spread them out, small slack for run drift
+
+def gate():
+    # -> (go, why). cheap: runs before ollama install
+    if quota_blocked(): return False, 'upload limit hit today'
+    from zoneinfo import ZoneInfo
+    pt = dt.datetime.now(ZoneInfo('America/Los_Angeles'))
+    mid = pt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    ts = [r['t'] for r in stats.rows()]
+    today = [t for t in ts if t >= mid]
+    if len(today) >= DAILY: return False, f'{len(today)} posted today (max {DAILY})'
+    if ts and time.time() - max(ts) < GAP_H * 3600:
+        return False, f'next slot in {(GAP_H * 3600 - (time.time() - max(ts))) / 60:.0f} min'
+    return True, 'slot open'
+
 def upload(topic, cat):
     publish.enqueue()          # song-in-app videos -> manual/, never uploaded here
     if not list(publish.Q.glob('*.mp4')): return print('nothing uploadable')
@@ -36,12 +52,12 @@ def main():
             print(f"  {r['views']:>6} views {r['rate']:6.1f}/h  {r['cat']:<12} {r['title']}")
     except Exception as e: print('stats fail', str(e)[:80])
 
-    if meme.due():
+    if meme.due():   # meme comp takes this slot; falls back to a normal short if it fails
         print('-> meme compilation', flush=True)
         try:
             if meme.make():
                 meme.mark_made()
-                if upload('memes', 'memes') is False: return   # quota
+                upload('memes', 'memes'); return
         except Exception: traceback.print_exc()
 
     made = None
@@ -58,4 +74,7 @@ def main():
         if lines and lines[-1] == t: auto.DONE.write_text('\n'.join(lines[:-1]) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] == ['gate']:
+        go, why = gate(); print(why)
+        with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f: f.write(f"go={'true' if go else 'false'}\n")
+    else: main()
