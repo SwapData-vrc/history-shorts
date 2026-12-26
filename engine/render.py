@@ -7,7 +7,7 @@ from . import draw as D, media, voice
 from .voice import FF, SR
 
 FPS = 30
-PAD = 0.2                          # silence after each beat
+PAD = 0.1                          # silence after each beat
 MW, MH = D.WIN[2], D.WIN[3]
 
 # ---------- media sources -> np frames (MH,MW,3)

@@ -281,7 +281,7 @@ def build(title, text, s, src, path):
         if i == 0 and yr: b['stamp'] = str(yr)
         beats.append(b)
     q = {'options': [o.upper() for o in s['quiz_options']], 'answer': s['quiz_answer']}
-    beats.append({'text': 'Guess before the timer ends: ' + s['quiz_question'], 'media': 'm', 'overlay': 'quiz', 'quiz': q,
+    beats.append({'text': 'Quick guess: ' + s['quiz_question'], 'media': 'm', 'overlay': 'quiz', 'quiz': q,
                   'countdown': 3, 'media_opts': {'start': starts[4], 'kb': kbs[4]}, **({'year': yr} if yr else {})})
     ans = s['quiz_options'][s['quiz_answer']]
     rv = s['reveal'] if ans.lower() in s['reveal'].lower() else f'{ans}. {s["reveal"]}'
@@ -290,7 +290,7 @@ def build(title, text, s, src, path):
     m = dict(src)
     if not is_video(path): m.setdefault('gray', False)
     T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]), 'channel': CH,
-         'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+10%', 'auto': True,
+         'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True,
          'footer': 'Source: Wikipedia', 'media': {'m': m}, 'beats': beats,
          'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
     p = ROOT / 'topics' / 'auto' / f'{slug}.json'; p.parent.mkdir(exist_ok=True)
