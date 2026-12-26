@@ -207,7 +207,8 @@ def names_ok(sent, text):
     # capitalized words mid-sentence (names/places) must appear in source
     tl = text.lower()
     for w in re.findall(r'(?<![.!?]\s)(?<!^)\b([A-Z][a-z]{2,})\b', sent):
-        if w.lower() not in tl: return w
+        b = re.sub(r"(['’]s|es|s)$", '', w.lower())
+        if w.lower() not in tl and not re.search(r'\b' + re.escape(b), tl): return w
     return None
 
 def tidy(s):
@@ -269,7 +270,7 @@ def check(s, text):
     if not cwords(ans) <= cwords(text) and re.sub(r'\W', '', ans.lower()) not in re.sub(r'\W', '', text.lower()):
         return f'answer not in source: {ans}'
     if any(len(o) > 18 for o in s['quiz_options']): return 'option too long'
-    if len(s['hook'].split()) > 14: return 'hook too long'
+    if len(s['hook'].split()) > 16: return 'hook too long'
     if sum(len(b.split()) for b in s['beats']) > 45 or len(s['reveal'].split()) > 18: return 'too long'
     # reveal must name the option marked correct
     rv, o = s['reveal'].lower(), [x.lower() for x in s['quiz_options']]
@@ -333,11 +334,12 @@ def article_images(title, lead=None, k=6):
     except Exception: return []
     ok = {p['title'] for p in pages if 'imageinfo' in p and 'missing' not in p
           and p['imageinfo'][0]['width'] >= 700 and p['imageinfo'][0]['height'] >= 450}
-    out = []
+    out, fails = [], 0
     for t in imgs:
         if t not in ok or len(out) >= k: continue
-        try: path, _ = media.fetch(t, 1600, tries=1); out.append(({'commons': t, 'width': 1600}, path))
-        except BaseException as e: print('  img fail', t[:50], str(e)[:60])
+        if fails >= 2: print('  commons throttled, stop'); break
+        try: path, _ = media.fetch(t, 1600, tries=2); out.append(({'commons': t, 'width': 1600}, path)); fails = 0
+        except BaseException as e: print('  img fail', t[:50], str(e)[:60]); fails += 1
     return out
 
 def footage(title, q, lead, space=False):

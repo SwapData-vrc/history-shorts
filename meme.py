@@ -17,10 +17,10 @@ PROMPT = '''You write one caption for a funny, family-friendly history meme. The
 Keep it clean and kind: no insults, no politics, no religion, no violence, nothing about death, injury, illness, drugs, alcohol or sex.
 Use one of these formats:
 "POV: you are ..."
-"Nobody: ... {subject}: ..."
+"Nobody: ... {{subject}}: ..."
 "Me: ... Also me: ..."
 "When you ..."
-"{subject} be like: ..."
+"{{subject}} be like: ..."
 "Me explaining to my friends that ..."
 
 Return JSON with these keys:
@@ -44,8 +44,6 @@ def one(title):
     # -> dict(caption, fact, title, src, path) or None
     title, text, lead = auto.article(title)
     if len(text) < 800 or auto.BLOCK.search(text[:2500]): return None
-    imgs = auto.article_images(title, lead, 1)
-    if not imgs: return print('  no free photo')
     try:
         r = requests.post(auto.OLLAMA, json=dict(model=auto.MODEL, prompt=PROMPT.format(title=title, text=text[:5000]),
                                                  format='json', stream=False, options=dict(temperature=.8, num_ctx=8192)), timeout=600)
@@ -72,6 +70,8 @@ def one(title):
                                                  format='json', stream=False, options=dict(temperature=0, num_ctx=8192)), timeout=600)
         if json.loads(v.json()['response']).get('results', [False])[0] is not True: return print('  verifier rejected fact')
     except Exception: return print('  verifier unreadable')
+    imgs = auto.article_images(title, lead, 1)
+    if not imgs: return print('  no free photo')
     (src_d, path), = imgs
     return dict(caption=cap, fact=fact, title=title, src=src_d, path=path)
 
@@ -95,6 +95,7 @@ def make(max_tries=16):
         except Exception as e: print('  fail', str(e)[:80]); m = None
         with DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')
         if m: got.append(m); print('    ok:', m['caption'])
+        time.sleep(2)   # go easy on wikimedia
     if len(got) < 6: return print(f'  only {len(got)} memes, skip')
     try: requests.post(auto.OLLAMA, json=dict(model=auto.MODEL, keep_alive=0), timeout=30)
     except Exception: pass
