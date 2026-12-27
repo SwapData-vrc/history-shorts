@@ -91,6 +91,7 @@ def views(titles):
     cp.write_text(json.dumps(c))
     return {t: c.get(t, [0])[0] for t in titles}
 
+from engine.music import MYSTERY
 FOCUS = ['internet', 'gaming', 'pop culture', 'sports']
 TOPIC_CAT = {}
 TAGS = {'internet': '#internethistory #memes #history', 'gaming': '#gaming #retrogaming #gaminghistory',
@@ -143,19 +144,22 @@ def article(title):
 
 # ---------- script
 PROMPT = '''You write scripts for a 25-second educational YouTube Short. Use ONLY facts stated in the SOURCE text. Do not add any fact, number, name or date that is not in the SOURCE.
-Plain wording, short sentences, like a person telling a friend a surprising fact.
+Plain wording, short punchy sentences, like a funny friend telling you a surprising fact. Light and playful, never mean.
 Lead with the strangest, least-known specific detail in the SOURCE, not the basic summary everyone already knows. No hype words (no "insane", "mind-blowing", "you won't believe").
+Make it intriguing, like a small mystery: the hook raises a question the viewer wants answered, the beats build toward the answer, and the last beat gives the surprising explanation. Best is an unexpected link between two everyday things, e.g. "Why Britain's power grid fears half-time" (millions put the kettle on at once).
 
 Return JSON with these keys:
-"title": video title under 60 characters, no emojis. State the most surprising fact plainly, with a specific number or name from the SOURCE, e.g. "The first YouTube video is 19 seconds long" or "The song that was copyrighted for 80 years". Not vague like "A Sea Disappeared"
-"hook": the single most surprising fact, max 12 words. This is the first line viewers see and decides if they keep watching. Good hook patterns: a contrast ("X was invented to do Y, not Z"), a specific number ("It took 2,000 people to..."), something familiar with a surprising origin ("Your ... started as ..."). Do not start with "Did you know".
-"beats": list of exactly 3 short sentences (max 12 words each) that explain the story in order. Do not repeat the hook.
+"title": video title under 60 characters, no emojis. Either a "Why ..." / "How ..." question the video answers, or state the most surprising fact plainly, with a specific number or name from the SOURCE, e.g. "The first YouTube video is 19 seconds long" or "The song that was copyrighted for 80 years". Not vague like "A Sea Disappeared"
+"hook": max 12 words. This is the first line viewers see and decides if they keep watching. Good hook patterns: an open question ("Why does every match make the lights flicker?"), a contrast ("X was invented to do Y, not Z"), a specific number ("It took 2,000 people to..."), something familiar with a surprising origin ("Your ... started as ..."). Do not start with "Did you know".
+"beats": list of exactly 3 short sentences (max 12 words each) that build toward the answer, saving the biggest surprise for the last one. Do not repeat the hook.
 "quiz_question": a question about a fact in the SOURCE, max 8 words
 "quiz_options": list of 2 short answers, each max 12 characters, one correct
 "quiz_answer": 0 or 1, index of the correct option
 "reveal": one sentence (max 12 words) that states the correct answer
 "key_phrases": list of 3-5 short phrases copied exactly from your beats to highlight
 "footage_query": 2-4 words to search a film archive for footage of this subject
+"punchline": a short funny reaction to the story, max 8 words, like a friend reacting. It must not state any new fact, number or name, e.g. "Marketing team: 1. Common sense: 0." or "Ken never stood a chance."
+"emoji": one word for the reaction: skull, laugh, sob, mindblown, eyes, shock or sweat
 
 SOURCE ({title}):
 {text}'''
@@ -209,16 +213,18 @@ def grounded(sent, src_sents):
 
 def names_in(title, topic):
     # video title names the subject: every 3+ letter word of the topic (minus "(...)") shows up
-    ws = [w[:5] for w in re.findall(r'[a-z0-9]{3,}', re.sub(r'\(.*?\)', '', topic.lower())) if w not in STOP]
+    # or a why/how question title (mossbox style: "Why Britain's power grid fears half-time")
+    ws = [w[:5] for w in re.findall(r'[a-z0-9]{4,}', re.sub(r'\(.*?\)', '', topic.lower())) if w not in STOP]
     tl = title.lower()
-    return bool(ws) and all(w in tl for w in ws)
+    if re.match(r'(why|how) ', tl) and len(tl.split()) >= 5: return True
+    return any(w in tl for w in ws) if ws else True
 
 def names_ok(sent, text):
     # capitalized words mid-sentence (names/places) must appear in source
     tl = text.lower()
     for w in re.findall(r'(?<![.!?]\s)(?<!^)\b([A-Z][a-z]{2,})\b', sent):
         b = re.sub(r"(['’]s|es|s)$", '', w.lower())
-        if w.lower() not in tl and not re.search(r'\b' + re.escape(b), tl): return w
+        if w.lower() not in tl and not re.search(r'\b' + re.escape(b), tl) and not re.search(r'\b' + re.escape(w.lower()[:5]), tl): return w
     return None
 
 def tidy(s):
@@ -357,10 +363,28 @@ def article_images(title, lead=None, k=6):
         except BaseException as e: print('  img fail', t[:50], str(e)[:60]); fails += 1
     return out
 
-def footage(title, q, lead, space=False):
+CLIP_OK = re.compile(r'^(CC BY(-SA)? [0-9.]+|CC0|Public domain)', re.I)
+def commons_clips(title, k=2):
+    # free (cc/pd) commons videos whose file name names the subject
+    ws = [w for w in re.findall(r'[a-z]{4,}', re.sub(r'\(.*?\)', '', title.lower())) if w not in STOP]
+    if not ws: return []
+    try:
+        r = requests.get(media.API, params=dict(action='query', generator='search', gsrsearch=f'{title} filetype:video', gsrnamespace=6,
+                         gsrlimit=20, prop='imageinfo', iiprop='size|extmetadata', format='json'), headers=UA, timeout=30).json()
+    except Exception: return []
+    out = []
+    for p in (r.get('query') or {}).get('pages', {}).values():
+        ii = (p.get('imageinfo') or [{}])[0]; lic = (ii.get('extmetadata', {}).get('LicenseShortName') or {}).get('value', '')
+        if (CLIP_OK.match(lic) and (ii.get('duration') or 0) >= 6 and ii.get('height', 0) >= 480 and ii.get('size', 1e10) < 150e6
+                and any(w in p['title'].lower() for w in ws)) and len(out) < k:
+            try: path, _ = media.fetch(p['title'], None, tries=2); out.append(({'commons': p['title']}, path))
+            except BaseException as e: print('  clip fail', p['title'][:50], str(e)[:60])
+    return out
+
+def footage(title, q, lead, space=False, cat=''):
     # -> list of (src, path): a video clip if a free one exists, then article photos. card if nothing
-    pool = []
-    finds = ([lambda: nasa_find(q)] if space else []) + [lambda: ia_find(q), lambda: ia_find(title)]  # nasa only for space topics
+    pool = commons_clips(title) if cat == 'sports' else []
+    finds = [] if pool else ([lambda: nasa_find(q)] if space else []) + [lambda: ia_find(q), lambda: ia_find(title)]  # nasa only for space topics
     for find in finds:
         src = find()
         if src:
@@ -381,7 +405,52 @@ def dur(p):
     return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
 
 # ---------- build topic json
-def build(title, text, s, pool, cat=''):
+EMOJI = dict(skull='1f480', laugh='1f602', sob='1f62d', mindblown='1f92f', eyes='1f440', shock='1f631', sweat='1f605')
+YEAR = re.compile(r'^(1[0-9]{3}|20[0-9]{2})$')
+
+def infographic(line):
+    # line -> {'num':..} | {'bars':..} | {} from numbers in it
+    plain = re.sub(r'\[\w:([^\]]+)\]', r'\1', line)
+    def lab(rest):   # words right after the number, up to 2, stop at small words
+        out = []
+        for w in re.findall(r"[A-Za-z'’]+", rest)[:3]:
+            if w.lower() in STOP or w.lower() in ('her', 'his', 'their', 'its'): break
+            out.append(w)
+        return ' '.join(out[:2])
+    hits = []
+    for m in re.finditer(r'(\$?\d[\d,.]*\d|\$?\d)(\s?(?:%|million|billion|thousand))?', plain):
+        v = m.group(1).rstrip('.,'); hits.append((v + (m.group(2) or '').replace(' %', '%'), v, lab(plain[m.end():])))
+    vals = [(full, l) for full, v, l in hits if not YEAR.match(v)]
+    if len(vals) >= 2 and all(l for _, l in vals[:3]) and len({l.lower() for _, l in vals[:3]}) == len(vals[:3]):
+        return {'bars': [list(x) for x in vals[:3]]}
+    if vals: return {'num': {'v': vals[0][0], 'label': vals[0][1]}}
+    yrs = [v for _, v, _ in hits if YEAR.match(v)]
+    return {'num': {'v': yrs[0], 'label': 'REWIND'}} if yrs else {}
+
+def punch_ok(s, text):
+    p = str(s.get('punchline') or '').strip()
+    if not p or len(p.split()) > 10 or re.search(r'\d', p) or BLOCK.search(p) or BAD_TITLE.search(p) or HYPE.search(p): return None
+    if names_ok(p, text): return None
+    return p
+
+def bold_spec(T, s, text, lines, mk, style):
+    # full-bleed spec: big words + infographics + reaction emoji (explain) / music cut edit (sports)
+    ph = s.get('key_phrases', [])
+    beats, seen_year = [], False
+    for i, ln in enumerate(lines):
+        b = {'text': mark(ln, ph), 'media': mk(i)}
+        g = infographic(ln) if style == 'explain' else {}
+        if g.get('num') and YEAR.match(g['num']['v']):
+            if seen_year: g = {}
+            seen_year = True
+        b.update(g); beats.append(b)
+    p = punch_ok(s, text)
+    if p: beats.append({'text': p, 'media': mk(len(lines)), 'emoji': EMOJI.get(str(s.get('emoji', '')).lower().strip(), '1f480')})
+    beats.append({'text': 'Follow for more [y:%s].' % ('sports history' if style == 'edit' else 'stories like this'), 'media': mk(len(lines) + 1)})
+    T.update(renderer='bold', style=style, beats=beats)
+    return T
+
+def build(title, text, s, pool, cat='', style='classic'):
     slug = re.sub(r'\W+', '-', title.lower()).strip('-')[:40]
     lines = [s['hook'], *s['beats'][:3]]
     years = [int(y) for y in re.findall(r'\b(1[0-9]{3}|20[0-2][0-9])\b', ' '.join(lines + [s['reveal']]))]
@@ -414,18 +483,24 @@ def build(title, text, s, pool, cat=''):
     media_d = {k: dict(src) for k, (src, _) in zip(mkeys, pool)}
     T = {'title': s['title'][:90] + ' #shorts', 'description': ' '.join(s['beats'][:3]) + '\n\n' + TAGS.get(cat, '#history #facts'), 'channel': CH,
          'voice': 'en-US-AndrewMultilingualNeural', 'rate': '+20%', 'auto': True, 'category': cat, 'music': 'library',
-         'footer': 'Source: Wikipedia', 'media': media_d, 'beats': beats,
+         'footer': 'Source: Wikipedia', 'media': media_d, 'beats': beats, 'music_track': random.choice(MYSTERY),
          'sources': [f"{title} — Wikipedia: https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"]}
-    if cat == 'sports' and sum(1 for src, _ in pool if not src.get('card') and 'nasa' not in src and 'ia' not in src) >= 3:
-        # edit style: photos cut on the beat, louder track, no quiz
+    real = sum(1 for src, _ in pool if not src.get('card'))
+    if cat == 'sports' and real >= 3:
+        # sports edit: clips + photos cut on the music, speed ramps, name tag
         from engine import music
-        T.update(style='edit', music_track=random.choice(music.EDIT_TRACKS), rate='+22%')
-        T['beats'] = beats[:4] + [{'text': 'Follow for more [y:sports history].', 'media': mk(5)}]
+        T.update(music_track=random.choice(music.EDIT_TRACKS), rate='+22%')
+        nm = re.sub(r'\s*\(.*?\)', '', title)
+        if len(nm) <= 22: T['tag'] = nm
+        bold_spec(T, s, text, lines, mk, 'edit')
+    elif style == 'explain' and real >= 2:
+        T['rate'] = '+24%'
+        bold_spec(T, s, text, lines, mk, 'explain')
     p = ROOT / 'topics' / 'auto' / f'{slug}.json'; p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(T, indent=2, ensure_ascii=False), encoding='utf-8')
     return p
 
-def make(title, cat=''):
+def make(title, cat='', style='classic'):
     title, text, lead = article(title)
     if len(text) < 800: return print('  skip: short article')
     if BLOCK.search(text[:2500]): return print('  skip: blocked topic')
@@ -437,10 +512,10 @@ def make(title, cat=''):
         print(f'  reject ({err})')
     else: return None
     space = len(re.findall(r'NASA|astronaut|spacecraft|orbit|rocket|Apollo|satellite', text)) >= 3
-    pool = footage(title, s.get('footage_query') or title, lead, space)
+    pool = footage(title, s.get('footage_query') or title, lead, space, cat)
     try: requests.post(OLLAMA, json=dict(model=MODEL, keep_alive=0), timeout=30)  # free ram before render
     except Exception: pass
-    p = build(title, text, s, pool, cat)
+    p = build(title, text, s, pool, cat, style)
     print('  script ok ->', p.name, '| footage:', ', '.join(next(iter(x)) for x, _ in pool))
     try: return render(str(p))
     except BaseException:

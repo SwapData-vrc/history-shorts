@@ -147,6 +147,8 @@ def draw_words(d, lay, rev, shown, ends, t, x, fnt, ty):
 # ---------- main
 def render(topic_path, out_dir='out'):
     T = json.loads(Path(topic_path).read_text(encoding='utf-8'))
+    if T.get('renderer') == 'bold':   # full-bleed styles
+        from . import bold; return bold.render(topic_path, out_dir)
     slug = Path(topic_path).stem; out = Path(out_dir); out.mkdir(exist_ok=True)
     vname, rate = T.get('voice', 'en-US-AndrewMultilingualNeural'), T.get('rate', '+0%')
 
@@ -175,7 +177,7 @@ def render(topic_path, out_dir='out'):
     edit = T.get('style') == 'edit'
     if mu == 'library':  # cc-by track, credit in description
         mp, mcredit = music.pick(slug, T.get('music_track'))
-        if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * (.42 if edit else .28)
+        if mp: mus = synth_music(n, [x['t0'] for x in beats], ticks, dings, pad=False) + track(mp, n) * (.42 if edit else .34)
         if mp and edit:
             try: grid = np.array(music.beat_grid(mp, total))
             except Exception as e: print('  beat grid fail', e)

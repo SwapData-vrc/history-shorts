@@ -18,7 +18,8 @@ LONG_EVERY_D = {'show': 15, 'longmemes': 7}     # show 2x/month, memes weekly
 LONG_KINDS = ('show', 'longmemes')
 # fixed daily posting times (eastern) = consistency. odd slots are sports edits
 SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
-SLOT_KIND = {0: 'focus', 1: 'sports', 2: 'focus', 3: 'focus', 4: 'sports', 5: 'focus'}
+SLOT_KIND = {0: 'explain', 1: 'sports', 2: 'explain', 3: 'memes', 4: 'sports', 5: 'explain'}
+POP_SHARE = .6       # pop culture gets the views -> most explain slots
 MAX_UPLOADS_PT_DAY = 6
 EARLY_MIN = 20       # start making the video this long before the slot
 MODE = os.environ.get('MODE', 'auto').strip() or 'auto'   # auto | sports | short | topic:<wiki title> | show | longmemes
@@ -118,24 +119,32 @@ def main():
 
     extra = MODE != 'auto'          # forced posts don't use up a slot
     ok, why, kind = short_slot()
-    if MODE in ('sports', 'short'): ok, kind = True, ('sports' if MODE == 'sports' else 'focus')
+    if MODE in ('sports', 'short', 'explain', 'memes'): ok, kind = True, {'short': 'focus'}.get(MODE, MODE)
     if MODE.startswith('topic:'): ok, kind = True, 'topic'
     if not ok: return print(why)
     print(why, '->', kind, flush=True)
 
+    if kind == 'memes':
+        import meme
+        mp4 = meme.make()
+        if not mp4: sys.exit('no meme comp made this run')
+        meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
     made = None
     if kind == 'topic':
         t0 = MODE[6:].strip(); todo = [t0]; cat = next((c for c, ts in auto.seeds().items() if t0 in ts), 'pop culture')
         auto.TOPIC_CAT[t0] = cat
     else:
-        cat = 'sports' if kind == 'sports' else stats.pick_cat([c for c in auto.FOCUS if c != 'sports'])[0]
+        import random
+        cat = ('sports' if kind == 'sports' else 'pop culture' if kind == 'explain' and random.random() < POP_SHARE
+               else stats.pick_cat([c for c in auto.FOCUS if c != 'sports'])[0])
         todo = auto.pick(2, cat)[:MAX_TOPICS]
     for t in todo:
         print('->', t, flush=True)
-        try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT) or cat)
+        style = 'classic' if kind == 'focus' else 'explain'
+        try: made = auto.make(t, auto.TOPIC_CAT.get(t, auto.CUR_CAT) or cat, style)
         except Exception: traceback.print_exc(); made = None
         for _ in range(3 if kind == 'topic' and not made else 0):   # forced topic: up to 16 script tries total
-            try: made = auto.make(t, cat)
+            try: made = auto.make(t, cat, style)
             except Exception: traceback.print_exc()
             if made: break
         with auto.DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')   # never retry same topic

@@ -23,6 +23,11 @@ def get(name):
         out.write_bytes(r.content)
     return out
 
+# cinematic / mystery beds for regular shorts
+MYSTERY = ['Investigations', 'Cipher', 'Spy Glass', 'Crypto', 'Dark Fog', 'Lost Time', 'Night Vigil',
+           'Hiding Your Reality', 'Interloper', 'Hidden Agenda', 'Mesmerize', 'Gathering Darkness']
+TRACKS += [t for t in MYSTERY if t not in TRACKS]
+
 EDIT_TRACKS = ['Volatile Reaction', 'Pixel Peeker Polka - faster', 'Hep Cats', 'Monkeys Spinning Monkeys']
 
 def beat_grid(path, n_sec, sr=22050):

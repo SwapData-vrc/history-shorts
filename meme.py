@@ -107,8 +107,9 @@ def make(max_tries=16):
     for i, m in enumerate(got):
         beats.append({'text': m['caption'], 'media': f'm{i}', 'media_opts': {'kb': kb[i % 2]}})
     beats.append({'text': 'Which one got you? [y:Follow] for more.', 'media': f'm{len(got) - 1}', 'media_opts': {'kb': kb[1]}})
+    beats = [{**b, 'top': b['text']} if 0 < i < len(beats) - 1 else b for i, b in enumerate(beats)]   # meme cards
     T = {'title': random.choice(TITLES) + ' #shorts', 'channel': auto.CH, 'voice': 'en-US-AndrewMultilingualNeural',
-         'rate': '+15%', 'auto': True, 'category': 'memes', 'music': 'library', 'music_track': random.choice(UPBEAT),
+         'renderer': 'bold', 'style': 'memes', 'rate': '+15%', 'auto': True, 'category': 'memes', 'music': 'library', 'music_track': random.choice(UPBEAT),
          'footer': 'Facts: Wikipedia', 'media': media, 'beats': beats,
          'description': 'The real facts behind each meme:\n' + '\n'.join(f'{i + 1}. {m["fact"]}' for i, m in enumerate(got)),
          'sources': [f"{m['title']} — Wikipedia: https://en.wikipedia.org/wiki/{m['title'].replace(' ', '_')}" for m in got]}
