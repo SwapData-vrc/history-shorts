@@ -165,7 +165,7 @@ def chunks(lay, rev, maxw, maxc):
         j = i + 1
         while j < len(lay) and j - i < maxw and len(' '.join(w for w, _ in lay[i:j + 1])) <= maxc \
                 and not re.search(r'[.,;:?!]$', lay[j - 1][0]): j += 1
-        if j - i >= 2 and j < len(lay) and lay[j - 1][0].lower().strip('.,') in SMALL: j -= 1
+        while j < len(lay) and j - i <= maxw and lay[j - 1][0].lower() in SMALL                 and len(' '.join(w for w, _ in lay[i:j + 1])) <= maxc + 6: j += 1   # pull next word after a small one
         out.append((i, j)); i = j
     if len(out) >= 2 and out[-1][1] - out[-1][0] == 1:   # lone last word -> join the chunk before it
         (a, b), (c, d) = out[-2], out[-1]
