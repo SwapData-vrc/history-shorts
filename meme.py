@@ -121,6 +121,37 @@ def make(max_tries=16):
         for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)
         raise
 
+def make_quick(max_tries=8):
+    # one-joke short, ~8s, loops: caption card on top, free photo below, silent read then boom + zoom + emoji
+    m = None
+    for t in topics(40)[:max_tries]:
+        print('  quick meme ->', t, flush=True)
+        try: m = one(t)
+        except Exception as e: print('  fail', str(e)[:80]); m = None
+        with DONE.open('a', encoding='utf-8') as f: f.write(t + '\n')
+        if m: break
+        time.sleep(2)
+    if not m: return print('  no quick meme')
+    try: requests.post(auto.OLLAMA, json=dict(model=auto.MODEL, keep_alive=0), timeout=30)
+    except Exception: pass
+    cap = m['caption'].strip(); print('    ok:', cap)
+    hold = min(4.5, max(2.2, .3 * len(cap.split())))
+    beats = [{'text': cap, 'top': cap, 'media': 'm0', 'hold': hold},
+             {'text': cap, 'top': cap, 'media': 'm0', 'hold': 4.6, 'punch': True, 'stamp': 'TRUE STORY',
+              'emoji': random.choice(['1f480', '1f602', '1f62d', '1f92f'])}]
+    T = {'title': re.sub(r'[.!,;]+$', '', cap)[:95] + ' #shorts', 'channel': auto.CH, 'renderer': 'bold', 'style': 'quick',
+         'auto': True, 'category': 'memes', 'music': 'library', 'music_track': random.choice(UPBEAT), 'footer': 'Facts: Wikipedia',
+         'media': {'m0': dict(m['src'])}, 'beats': beats,
+         'description': f"True story: {m['fact']}\n\n#memes #history #historymemes",
+         'sources': [f"{m['title']} — Wikipedia: https://en.wikipedia.org/wiki/{m['title'].replace(' ', '_')}"]}
+    p = ROOT / 'topics' / 'auto' / f"quickmeme-{time.strftime('%Y%m%d-%H%M')}.json"; p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(T, indent=2, ensure_ascii=False), encoding='utf-8')
+    print('  quick meme script ->', p.name)
+    try: return render(str(p))
+    except BaseException:
+        for f in (ROOT / 'out').glob(p.stem + '.*'): f.unlink(missing_ok=True)
+        raise
+
 def collect(n, max_tries):
     got = []
     for t in topics(max_tries)[:max_tries]:

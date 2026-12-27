@@ -353,13 +353,13 @@ def article_images(title, lead=None, k=6):
                                                 format='json'), headers=UA, timeout=30).json()
         pages = r['query']['pages'].values()
     except Exception: return []
-    ok = {p['title'] for p in pages if 'imageinfo' in p and 'missing' not in p
-          and p['imageinfo'][0]['width'] >= 700 and p['imageinfo'][0]['height'] >= 450}
+    ok = {p['title']: (3840 if p['imageinfo'][0]['width'] > p['imageinfo'][0]['height'] * 1.05 else 1920) for p in pages
+          if 'imageinfo' in p and 'missing' not in p and p['imageinfo'][0]['width'] >= 700 and p['imageinfo'][0]['height'] >= 450}
     out, fails = [], 0
     for t in imgs:
         if t not in ok or len(out) >= k: continue
         if fails >= 2: print('  commons throttled, stop'); break
-        try: path, _ = media.fetch(t, 1600, tries=2); out.append(({'commons': t, 'width': 1600}, path)); fails = 0
+        try: path, _ = media.fetch(t, ok[t], tries=2); out.append(({'commons': t, 'width': ok[t]}, path)); fails = 0
         except BaseException as e: print('  img fail', t[:50], str(e)[:60]); fails += 1
     return out
 
@@ -375,10 +375,23 @@ def commons_clips(title, k=2):
     out = []
     for p in (r.get('query') or {}).get('pages', {}).values():
         ii = (p.get('imageinfo') or [{}])[0]; lic = (ii.get('extmetadata', {}).get('LicenseShortName') or {}).get('value', '')
-        if (CLIP_OK.match(lic) and (ii.get('duration') or 0) >= 6 and ii.get('height', 0) >= 480 and ii.get('size', 1e10) < 150e6
+        if (CLIP_OK.match(lic) and (ii.get('duration') or 0) >= 6 and ii.get('height', 0) >= 720 and ii.get('size', 1e10) < 150e6
                 and any(w in p['title'].lower() for w in ws)) and len(out) < k:
             try: path, _ = media.fetch(p['title'], None, tries=2); out.append(({'commons': p['title']}, path))
             except BaseException as e: print('  clip fail', p['title'][:50], str(e)[:60])
+    return out
+
+BROLL = {'tennis': [f'File:2018 Davis Cup Americas Zone - Uruguay vs Mexico - 0{i}.webm' for i in (1, 3, 5, 6, 7)]}
+def broll(text, k=2):
+    # generic free match footage for a sport, only when the subject has no clips of its own
+    out = []
+    for sport, files in BROLL.items():
+        if sport not in text.lower(): continue
+        for f in random.sample(files, len(files)):
+            if len(out) >= k: break
+            try: path, _ = media.fetch(f, None, tries=2); out.append(({'commons': f, 'broll': True}, path))
+            except BaseException as e: print('  broll fail', f[-30:], str(e)[:60])
+        break
     return out
 
 def footage(title, q, lead, space=False, cat=''):
@@ -393,6 +406,7 @@ def footage(title, q, lead, space=False, cat=''):
                 if Path(path).stat().st_size > 20000: pool.append((src, path)); break
             except BaseException as e: print('  footage fail', e)
     pool += article_images(title, lead, 6 - len(pool))
+    if cat == 'sports' and not any(is_video(p) for _, p in pool): pool += broll(title + ' ' + (q or ''))
     return pool or [({'card': True}, None)]
 
 def is_video(p): return p and p.lower().endswith(('.mp4', '.webm', '.ogv', '.mov'))
@@ -491,7 +505,7 @@ def build(title, text, s, pool, cat='', style='classic'):
         from engine import music
         T.update(music_track=random.choice(music.EDIT_TRACKS), rate='+22%')
         nm = re.sub(r'\s*\(.*?\)', '', title)
-        if len(nm) <= 22: T['tag'] = nm
+        if len(nm) <= 22 and not any(src.get('broll') for src, _ in pool): T['tag'] = nm   # no name tag over other players
         bold_spec(T, s, text, lines, mk, 'edit')
     elif style == 'explain' and real >= 2:
         T['rate'] = '+24%'

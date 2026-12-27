@@ -27,7 +27,7 @@ def vdur(p):
 def blur_fill(im):
     # any PIL img -> full-frame dark blurred fill. tiny-res blur = cheap
     sm = im.resize((54, 96), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
-    return np.asarray(sm.resize((W, H), Image.BILINEAR), np.float32) * .42
+    return np.asarray(sm.resize((W, H), Image.BILINEAR), np.float32) * .5
 
 def kb_crop(im, kb, p, tw, th):
     (x0, y0, z0), (x1, y1, z1) = kb
@@ -36,18 +36,24 @@ def kb_crop(im, kb, p, tw, th):
     iw, ih = im.size; r = tw / th
     cw = min(iw, ih * r) / z; ch = cw / r
     l = max(0, min(cx * iw - cw / 2, iw - cw)); u = max(0, min(cy * ih - ch / 2, ih - ch))
-    return np.asarray(im.resize((tw, th), Image.BILINEAR, box=(l, u, l + min(cw, iw - l), u + min(ch, ih - u))), np.float32)
+    return np.asarray(im.resize((tw, th), Image.BICUBIC, box=(l, u, l + min(cw, iw - l), u + min(ch, ih - u))), np.float32)
 
 # ---------- sources: .shot(d) -> per-shot state; .frame(state, t) -> (H,W,3) float32
 class Photo:
-    def __init__(s, path, fit=False):
+    def __init__(s, path, fit=False, wide=False):
         s.im = Image.open(path).convert('RGB'); s.fit = fit
-        iw, ih = s.im.size; s.portrait = ih >= iw * 1.25
+        if s.im.height > 2400: s.im = s.im.resize((int(s.im.width * 2400 / s.im.height), 2400), Image.LANCZOS)
+        iw, ih = s.im.size; s.portrait = ih >= iw * 1.25 or ih >= 1300   # tall or sharp enough -> fill whole frame
         s.bg = blur_fill(s.im)
         if fit:   # whole image, no crop (memes)
-            sc = min(W * .92 / iw, 1060 / ih); w, h = int(iw * sc), int(ih * sc)
-            fr = s.bg.copy(); y = 560 + (1060 - h) // 2; x = (W - w) // 2
-            fr[y:y + h, x:x + w] = np.asarray(s.im.resize((w, h), Image.LANCZOS), np.float32)
+            if wide:   # full width under the bar, crop if very tall
+                h = min(1240, int(ih * W / iw)); w = W; ch_ = h * iw / W
+                im2 = s.im.resize((w, h), Image.LANCZOS, box=(0, (ih - ch_) / 2, iw, (ih + ch_) / 2)); y = 560 + (1240 - h) // 2
+            else:
+                sc = min(W * .92 / iw, 1060 / ih); w, h = int(iw * sc), int(ih * sc); y = 560 + (1060 - h) // 2
+                im2 = s.im.resize((w, h), Image.LANCZOS)
+            fr = s.bg.copy(); x = (W - w) // 2
+            fr[y:y + h, x:x + w] = np.asarray(im2, np.float32)
             s.full = fr
         s.n = 0
     def shot(s, d):
@@ -128,7 +134,7 @@ def text_img(words, size, anton=False, maxw=960, stroke=8, glow=True, caps=False
     if glow: out = Image.alpha_composite(out, gl.filter(ImageFilter.GaussianBlur(16)))
     return Image.alpha_composite(out, txt)
 
-def card_img(text, size=62, maxw=900):
+def card_img(text, size=62, maxw=900, center=False):
     # white rounded meme caption card, black text
     f = F(size); d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
     lines, cur = [], ''
@@ -140,7 +146,9 @@ def card_img(text, size=62, maxw=900):
     LH = int(size * 1.25); bw = maxw + 80; bh = LH * len(lines) + 70
     im = Image.new('RGBA', (bw, bh)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, bw - 1, bh - 1), 34, fill=(255, 255, 255, 250))
-    for i, ln in enumerate(lines): d.text((40, 35 + i * LH), ln, font=f, fill=(15, 15, 15))
+    for i, ln in enumerate(lines):
+        x = (bw - d.textlength(ln, font=f)) / 2 if center else 40
+        d.text((x, 35 + i * LH), ln, font=f, fill=(15, 15, 15))
     return im
 
 def pill(text, size=50, fill=BLUE):
@@ -149,6 +157,7 @@ def pill(text, size=50, fill=BLUE):
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), im.height // 2, fill=fill + (255,), outline=WHITE + (255,), width=5)
     d.text((35, size * .22), text, font=f, fill=WHITE); return im
 
+SMALL = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'and', 'or', 'for', 'at', 'by', 'with', 'from', 'his', 'her', 'its', 'their', 'was', 'is'}
 def chunks(lay, rev, maxw, maxc):
     # group display words -> caption chunks [(i0, i1)]
     out, i = [], 0
@@ -156,7 +165,11 @@ def chunks(lay, rev, maxw, maxc):
         j = i + 1
         while j < len(lay) and j - i < maxw and len(' '.join(w for w, _ in lay[i:j + 1])) <= maxc \
                 and not re.search(r'[.,;:?!]$', lay[j - 1][0]): j += 1
+        if j - i >= 2 and j < len(lay) and lay[j - 1][0].lower().strip('.,') in SMALL: j -= 1
         out.append((i, j)); i = j
+    if len(out) >= 2 and out[-1][1] - out[-1][0] == 1:   # lone last word -> join the chunk before it
+        (a, b), (c, d) = out[-2], out[-1]
+        if not re.search(r'[.,;:?!]$', lay[b - 1][0]) and len(' '.join(w for w, _ in lay[a:d])) <= maxc + 6: out[-2:] = [(a, d)]
     return out
 
 EMOJI = Path(__file__).resolve().parent.parent / 'cache' / 'emoji'
@@ -233,14 +246,15 @@ def hits(n, at, amp=.5):
 def render(topic_path, out_dir='out'):
     T = json.loads(Path(topic_path).read_text(encoding='utf-8'))
     slug = Path(topic_path).stem; out = Path(out_dir); out.mkdir(exist_ok=True)
-    style = T.get('style', 'explain'); edit, memes = style == 'edit', style == 'memes'
+    style = T.get('style', 'explain'); edit, quick = style == 'edit', style == 'quick'; memes = style in ('memes', 'quick')
     vname, rate = T.get('voice', 'en-US-AndrewMultilingualNeural'), T.get('rate', '+0%')
 
     beats, t0 = [], 0.0
     for b in T['beats']:
         words = D.parse(b['text'])
-        audio, wt = voice.say(b.get('say') or ' '.join(w for w, _ in words), vname, rate)
-        dur = len(audio) / SR + (.35 if memes else .12)
+        if b.get('hold'): audio, wt = np.zeros(int(b['hold'] * SR), np.float32), []   # silent beat
+        else: audio, wt = voice.say(b.get('say') or ' '.join(w for w, _ in words), vname, rate)
+        dur = len(audio) / SR + (0 if b.get('hold') else .35 if memes else .12)
         beats.append(dict(b=b, words=words, audio=audio, wt=wt, t0=t0, dur=dur, vdur=len(audio) / SR))
         t0 += dur
     total = t0 + .5
@@ -248,7 +262,7 @@ def render(topic_path, out_dir='out'):
     for x in beats: a = int(x['t0'] * SR); vo[a:a + len(x['audio'])] += x['audio']
 
     mp, mcredit = music.pick(slug, T.get('music_track'))
-    mus = track(mp, n) * (.5 if edit else .36) if mp else np.zeros(n, np.float32)
+    mus = track(mp, n) * (.5 if edit else .62 if quick else .36) if mp else np.zeros(n, np.float32)
     grid = None
     if edit and mp:
         try: grid = np.array(music.beat_grid(mp, total))
@@ -260,7 +274,7 @@ def render(topic_path, out_dir='out'):
     for k, m in T['media'].items():
         try:
             path, meta = media.get(m)
-            srcs[k] = Clip(path) if path.lower().endswith(VIDEO) else Photo(path, fit=memes)
+            srcs[k] = Clip(path) if path.lower().endswith(VIDEO) else Photo(path, fit=memes, wide=quick)
             if meta.get('license'): credits[meta['title']] = meta
         except BaseException as e: print('  media fail', k, str(e)[:80])
     if not srcs: raise SystemExit('no media')
@@ -287,7 +301,9 @@ def render(topic_path, out_dir='out'):
     cut_t = [s[0] for s in shots]
     sfx = whoosh(n, [b['t0'] for b in beats[1:]] if not edit else [], .5)
     if edit: sfx += hits(n, list(grid[4::8]), .55)
-    emo_t = [x['t0'] + min(.5, x['vdur'] * .5) for x in beats if x['b'].get('emoji')]
+    if quick: sfx += hits(n, [x['t0'] for x in beats if x['b'].get('punch')], .8)
+    et = lambda x: x['t0'] + (.04 if x['b'].get('hold') else min(.5, x['vdur'] * .5))
+    emo_t = [et(x) for x in beats if x['b'].get('emoji')]
     sfx += pops(n, emo_t)
     wav = out / f'{slug}.wav'; write_wav(wav, mix(vo, mus + sfx))
 
@@ -295,8 +311,9 @@ def render(topic_path, out_dir='out'):
     caps = []   # (t_start, t_end, RGBA, y_center)
     for x in beats:
         b = x['b']
+        if b.get('stamp'): caps.append((x['t0'], x['t0'] + x['dur'], pill(b['stamp'], 40, (30, 160, 90)), 610, 'card'))
         if memes and b.get('top'):
-            caps.append((x['t0'], x['t0'] + x['dur'], card_img(b['top']), 330, 'card')); continue
+            caps.append((x['t0'], x['t0'] + x['dur'], card_img(b['top'], 70, 960, True) if quick else card_img(b['top']), 330, 'card')); continue
         lay = x['words']; rev = align([w for w, _ in lay], x['wt'])
         mw, mc = (2, 14) if style == 'explain' else (3, 18)
         ch = chunks(lay, rev, mw, mc)
@@ -314,20 +331,20 @@ def render(topic_path, out_dir='out'):
     emos = []
     for x in beats:
         if x['b'].get('emoji'):
-            try: emos.append((x['t0'] + min(.5, x['vdur'] * .5), x['t0'] + x['dur'], emoji_img(x['b']['emoji'], 230)))
+            try: emos.append((et(x), x['t0'] + x['dur'], emoji_img(x['b']['emoji'], 230)))
             except Exception as e: print('  emoji fail', str(e)[:60])
     tag = text_img([(T['tag'], 'w')], 72, stroke=6, glow=False) if T.get('tag') else None
     hfont = F(30)
 
     vig = None
-    if style != 'memes':
+    if not memes:
         yy, xx = np.mgrid[0:H, 0:W]; r = np.sqrt(((xx - W / 2) / (W * .75)) ** 2 + ((yy - H / 2) / (H * .7)) ** 2)
         vig = np.clip(1.15 - r * .55, .55, 1)[..., None].astype(np.float32)
     lut = np.clip((np.arange(256) - 128) * (1.16 if edit else 1.06) + 128 + (4 if edit else 0), 0, 255).astype(np.float32)
 
     mp4 = out / f'{slug}.mp4'
     enc = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                            '-i', '-', '-i', str(wav), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
+                            '-i', '-', '-i', str(wav), '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(mp4)], stdin=subprocess.PIPE)
     nfr = int(total * FPS); si = -1; st = None; prev = None; ncache = {}; last = None; cut_from = None
     TR = ['whip', 'zoom', 'glitch', 'whipv'] if not edit else ['zoom', 'zoom', 'glitch', 'whip']
@@ -342,7 +359,7 @@ def render(topic_path, out_dir='out'):
             nb = int(np.searchsorted(grid, gt, 'right')); db = gt - grid[nb - 1] if nb else 9
             strong = edit and nb % 4 == 1 and db < .15
             # grade
-            if style != 'memes':
+            if not memes:
                 fr = lut[fr.astype(np.uint8)]
                 g = fr.mean(2, keepdims=True); fr = g + (fr - g) * (1.28 if edit else 1.1)
                 if edit: fr[..., 2] += (1 - g[..., 0] / 255) * 14; fr[..., 0] += (g[..., 0] / 255) * 8   # teal lows, warm highs

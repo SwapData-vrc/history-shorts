@@ -20,6 +20,7 @@ LONG_KINDS = ('show', 'longmemes')
 SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
 SLOT_KIND = {0: 'explain', 1: 'sports', 2: 'explain', 3: 'memes', 4: 'sports', 5: 'explain'}
 POP_SHARE = .6       # pop culture gets the views -> most explain slots
+QUICK_SHARE = .7     # meme slot: one-joke 8s short (gelnox style) vs 8-meme comp
 MAX_UPLOADS_PT_DAY = 6
 EARLY_MIN = 20       # start making the video this long before the slot
 MODE = os.environ.get('MODE', 'auto').strip() or 'auto'   # auto | sports | short | topic:<wiki title> | show | longmemes
@@ -126,7 +127,8 @@ def main():
 
     if kind == 'memes':
         import meme
-        try: mp4 = meme.make()
+        import random
+        try: mp4 = meme.make_quick() if random.random() < QUICK_SHARE else meme.make()   # one-joke short / 8-meme comp
         except Exception: traceback.print_exc(); mp4 = None
         if mp4: meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
         print('no meme comp -> why-video instead', flush=True); kind = 'explain'   # never leave the slot empty
