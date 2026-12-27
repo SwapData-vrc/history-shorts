@@ -47,8 +47,9 @@ class Photo:
         s.bg = blur_fill(s.im)
         if fit:   # whole image, no crop (memes)
             if wide:   # full width under the bar, crop if very tall
-                h = min(1240, int(ih * W / iw)); w = W; ch_ = h * iw / W
-                im2 = s.im.resize((w, h), Image.LANCZOS, box=(0, (ih - ch_) / 2, iw, (ih + ch_) / 2)); y = 560 + (1240 - h) // 2
+                w, h = W, 1240; sc = max(W / iw, h / ih); cw_, ch_ = W / sc, h / sc   # cover: fill the whole area
+                l, u = (iw - cw_) / 2, (ih - ch_) * .35                                # bias up, faces sit high
+                im2 = s.im.resize((w, h), Image.LANCZOS, box=(l, u, l + cw_, u + ch_)); y = 560
             else:
                 sc = min(W * .92 / iw, 1060 / ih); w, h = int(iw * sc), int(ih * sc); y = 560 + (1060 - h) // 2
                 im2 = s.im.resize((w, h), Image.LANCZOS)
@@ -312,6 +313,11 @@ def render(topic_path, out_dir='out'):
     for x in beats:
         b = x['b']
         if b.get('stamp'): caps.append((x['t0'], x['t0'] + x['dur'], pill(b['stamp'], 40, (30, 160, 90)), 610, 'card'))
+        if b.get('ptext'):
+            pt = b['ptext']; head, _, tail = pt.partition(':') if ':' in pt else ('', '', pt)
+            ws = [(w, 'w') for w in (head + ':').split()] if head else []
+            ws += [(w, 'y') for w in tail.split()]
+            caps.append((x['t0'], x['t0'] + x['dur'], text_img(ws, 128, anton=True, caps=True, stroke=11, maxw=1000), 1450, 'pop'))
         if memes and b.get('top'):
             caps.append((x['t0'], x['t0'] + x['dur'], card_img(b['top'], 70, 960, True) if quick else card_img(b['top']), 330, 'card')); continue
         lay = x['words']; rev = align([w for w, _ in lay], x['wt'])
@@ -408,7 +414,8 @@ def render(topic_path, out_dir='out'):
                     q = (gt - a) / .18; sc = 1.35 - .35 * min(1, q) if q < 1.6 else 1 + .04 * np.sin((gt - a) * 9)
                     if q < 1: sc = .3 + 1.05 * q
                     e2 = ei.resize((int(230 * sc), int(230 * sc)), Image.BILINEAR).rotate(8 * np.sin((gt - a) * 6), Image.BILINEAR)
-                    im.paste(e2, (int(W * .74 - e2.width / 2), int(1450 - e2.height / 2)), e2)
+                    ex, ey = (W * .8, 760) if quick else (W * .74, 1450)
+                    im.paste(e2, (int(ex - e2.width / 2), int(ey - e2.height / 2)), e2)
             # captions
             for a, e, ci, y, kind in caps:
                 if a <= gt < e:
