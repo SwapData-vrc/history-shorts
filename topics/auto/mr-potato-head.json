@@ -1,0 +1,172 @@
+{
+  "title": "Potato Head's First TV Ad #shorts",
+  "description": "Mr. Potato Head debuted as the first toy on television in 1952. The commercial targeted children directly, a new marketing strategy. Over one million kits were sold in the first year.\n\n#popculture #history #facts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "pop culture",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Santa Claus Parade (4107912568).jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Mr. Potato Head Celebrates a Birthday in Lima, Peru.jpg",
+      "width": 1600
+    },
+    "m2": {
+      "commons": "File:Mr Potato Head at Hasbro Pawtucket headquarters.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "The first toy advertised on TV was Mr. Potato Head, in [r:1952]. But why?",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1952,
+      "stamp": "1952"
+    },
+    {
+      "text": "Mr. Potato Head debuted as the [y:first toy on television] in [r:1952].",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1952
+    },
+    {
+      "text": "The commercial [y:targeted children directly], a new marketing strategy.",
+      "media": "m2",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1952
+    },
+    {
+      "text": "Over one million kits were sold in the first year.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1952
+    },
+    {
+      "text": "Quick guess: What year did Mr. Potato Head appear on television?",
+      "media": "m1",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1949",
+          "1952"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 1952
+    },
+    {
+      "text": "That’s right. The first television advertisement featured Mr. Potato Head in [g:1952].",
+      "media": "m2",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1949",
+          "1952"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 1952
+    }
+  ],
+  "sources": [
+    "Mr. Potato Head — Wikipedia: https://en.wikipedia.org/wiki/Mr._Potato_Head"
+  ]
+}
