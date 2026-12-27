@@ -126,9 +126,10 @@ def main():
 
     if kind == 'memes':
         import meme
-        mp4 = meme.make()
-        if not mp4: sys.exit('no meme comp made this run')
-        meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
+        try: mp4 = meme.make()
+        except Exception: traceback.print_exc(); mp4 = None
+        if mp4: meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
+        print('no meme comp -> why-video instead', flush=True); kind = 'explain'   # never leave the slot empty
     made = None
     if kind == 'topic':
         t0 = MODE[6:].strip(); todo = [t0]; cat = next((c for c, ts in auto.seeds().items() if t0 in ts), 'pop culture')
