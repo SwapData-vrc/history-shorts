@@ -1,0 +1,228 @@
+{
+  "title": "History memes you can fact check #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "renderer": "bold",
+  "style": "memes",
+  "rate": "+15%",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Pixel Peeker Polka - faster",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Monopoly board on white bg.jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg",
+      "width": 1600
+    },
+    "m2": {
+      "commons": "File:Ballon D’OR Awards, FIFA Museum, Zurich(Ank Kumar ) 01.jpg",
+      "width": 1600
+    },
+    "m3": {
+      "commons": "File:Aral Sea 1964 vs. August 25, 2026.png",
+      "width": 1600
+    },
+    "m4": {
+      "commons": "File:Satellite image of Bir Tawil.jpg",
+      "width": 1600
+    },
+    "m5": {
+      "commons": "File:Maler der Grabkammer des Sennudem 001.jpg",
+      "width": 1600
+    },
+    "m6": {
+      "commons": "File:Gemeentehuis Baarle-Hertog.jpg",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "History memes, but every one is [y:actually true].",
+      "media": "m0",
+      "hook": true,
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      }
+    },
+    {
+      "text": "POV: you are Lizzie Magie, trying to explain the game.",
+      "media": "m0",
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you are Lizzie Magie, trying to explain the game."
+    },
+    {
+      "text": "POV: you are Kylian, still hoping to play for AC Milan.",
+      "media": "m1",
+      "media_opts": {
+        "kb": [
+          [
+            0.45,
+            0.5,
+            1.2
+          ],
+          [
+            0.55,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you are Kylian, still hoping to play for AC Milan."
+    },
+    {
+      "text": "POV: you're West Auckland, unexpectedly winning a global tournament.",
+      "media": "m2",
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you're West Auckland, unexpectedly winning a global tournament."
+    },
+    {
+      "text": "POV: you are a fish trying to get back to the Aral Sea.",
+      "media": "m3",
+      "media_opts": {
+        "kb": [
+          [
+            0.45,
+            0.5,
+            1.2
+          ],
+          [
+            0.55,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you are a fish trying to get back to the Aral Sea."
+    },
+    {
+      "text": "POV: you are trying to explain Bir Tawil to someone.",
+      "media": "m4",
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you are trying to explain Bir Tawil to someone."
+    },
+    {
+      "text": "POV: you’re a corn farmer in 1940, suddenly 500 hours of work is normal.",
+      "media": "m5",
+      "media_opts": {
+        "kb": [
+          [
+            0.45,
+            0.5,
+            1.2
+          ],
+          [
+            0.55,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you’re a corn farmer in 1940, suddenly 500 hours of work is normal."
+    },
+    {
+      "text": "POV: you’re trying to explain the border situation.",
+      "media": "m6",
+      "media_opts": {
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "top": "POV: you’re trying to explain the border situation."
+    },
+    {
+      "text": "Which one got you? [y:Follow] for more.",
+      "media": "m6",
+      "media_opts": {
+        "kb": [
+          [
+            0.45,
+            0.5,
+            1.2
+          ],
+          [
+            0.55,
+            0.5,
+            1.2
+          ]
+        ]
+      }
+    }
+  ],
+  "description": "The real facts behind each meme:\n1. Lizzie Magie created the Landlord's Game in 1903 to demonstrate the negative effects of land monopolies.\n2. Kylian Mbappé supported AC Milan and Real Madrid as a child, and would like to play for AC Milan in the future.\n3. West Auckland, an amateur side from County Durham, represented England at the Sir Thomas Lipton Trophy tournament in 1909 and won.\n4. The Aral trout, ruffe, Turkestan barbel, and all sturgeon species have been extirpated due to the lake's shrinkage and salinity increase.\n5. Egypt and Sudan disagree on the 1902 administrative boundary versus the 1899 political boundary.\n6. A Mexican farmer historically worked as much as 500 hours to produce a single bushel of corn.\n7. The Dutch government fenced off these areas and controlled access in or out of them during WWI.",
+  "sources": [
+    "Monopoly (game) — Wikipedia: https://en.wikipedia.org/wiki/Monopoly_(game)",
+    "Kylian Mbappé — Wikipedia: https://en.wikipedia.org/wiki/Kylian_Mbappé",
+    "FIFA World Cup — Wikipedia: https://en.wikipedia.org/wiki/FIFA_World_Cup",
+    "Aral Sea — Wikipedia: https://en.wikipedia.org/wiki/Aral_Sea",
+    "Bir Tawil — Wikipedia: https://en.wikipedia.org/wiki/Bir_Tawil",
+    "Green Revolution — Wikipedia: https://en.wikipedia.org/wiki/Green_Revolution",
+    "Baarle-Hertog — Wikipedia: https://en.wikipedia.org/wiki/Baarle-Hertog"
+  ]
+}
