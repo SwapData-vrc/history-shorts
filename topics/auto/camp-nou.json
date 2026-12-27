@@ -1,0 +1,163 @@
+{
+  "title": "Camp Nou Opened in 1957 #shorts",
+  "description": "The stadium was completed in 1957, costing 288 million pesetas. The name was initially ‘Estadio del Club de Fútbol Barcelona’, but supporters called it Camp Nou. The archbishop presided over a mass with ‘Hallelujah’ during the opening ceremony.\n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "card": true
+    }
+  },
+  "beats": [
+    {
+      "text": "[r:90,000] people attended the opening of Camp Nou, but it wasn’t named after the founder.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 1957,
+      "stamp": "1957"
+    },
+    {
+      "text": "The stadium was completed in [y:1957], costing [r:288] million pesetas.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 1957
+    },
+    {
+      "text": "The name was initially ‘Estadio del Club de Fútbol Barcelona’, but supporters called it Camp Nou.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 1957
+    },
+    {
+      "text": "The archbishop presided over a mass with [y:‘Hallelujah’] during the opening ceremony.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 1957
+    },
+    {
+      "text": "Quick guess: When did Camp Nou officially open to the public?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1950",
+          "1957"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 1957
+    },
+    {
+      "text": "Camp Nou opened to the public in [g:1957].",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "1950",
+          "1957"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 1957
+    }
+  ],
+  "sources": [
+    "Camp Nou — Wikipedia: https://en.wikipedia.org/wiki/Camp_Nou"
+  ]
+}
