@@ -1,0 +1,57 @@
+{
+  "title": "Mbappé’s First Goal #shorts",
+  "description": "He debuted for Monaco at 16 years old. That debut goal made him the youngest ever. The vice-president called him a ‘phenomenon’ early on.”  \n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+22%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg",
+      "width": 1920
+    },
+    "m1": {
+      "commons": "File:Kylian Mbappe - France v Senegal - 16 June 2026.jpg",
+      "width": 1920
+    },
+    "m2": {
+      "commons": "File:Mbappe Messi Neymar.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "Did you know a [r:16]-year-old scored a hat-trick for Monaco?",
+      "media": "m0"
+    },
+    {
+      "text": "He debuted for Monaco at [y:16 years old].",
+      "media": "m1"
+    },
+    {
+      "text": "That debut goal made him the [y:youngest ever].",
+      "media": "m2"
+    },
+    {
+      "text": "The vice-president called him a ‘phenomenon’ early on.”  ",
+      "media": "m0"
+    },
+    {
+      "text": "Follow for more [y:sports history].",
+      "media": "m2"
+    }
+  ],
+  "music_track": "Pixel Peeker Polka - faster",
+  "sources": [
+    "Kylian Mbappé — Wikipedia: https://en.wikipedia.org/wiki/Kylian_Mbappé"
+  ],
+  "tag": "Kylian Mbappé",
+  "renderer": "bold",
+  "style": "edit"
+}
