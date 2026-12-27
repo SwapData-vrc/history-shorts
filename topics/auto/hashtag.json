@@ -1,0 +1,176 @@
+{
+  "title": "Chris Messina Created Hashtags for Twitter #shorts",
+  "description": "Chris Messina tweeted a question about using # (pound) for groups. The hashtag gained popularity during the 2007 San Diego forest fires. It’s now used in movements like #MeToo and #BLM.\n\n#popculture #history #facts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "pop culture",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Armandas.jpg",
+      "width": 1600
+    },
+    "m1": {
+      "commons": "File:Chris Messina - South by Southwest 2010 (1).jpg",
+      "width": 1600
+    },
+    "m2": {
+      "commons": "File:Global Summit to End Sexual Violence in Conflict (14203190979).jpg",
+      "width": 1600
+    },
+    "m3": {
+      "commons": "File:Occupy for Rights.JPG",
+      "width": 1600
+    }
+  },
+  "beats": [
+    {
+      "text": "[y:Chris Messina] proposed hashtags in [r:2007] to help people find relevant content on Twitter.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 2007,
+      "stamp": "2007"
+    },
+    {
+      "text": "[y:Chris Messina] tweeted a question about using # (pound) for groups.",
+      "media": "m1",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "The hashtag gained popularity during the [y:2007 San Diego forest fires].",
+      "media": "m2",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "It’s now used in movements like #MeToo and #BLM.",
+      "media": "m3",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "Quick guess: Who first proposed the use of hashtags on Twitter?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "STOWE BOYD",
+          "CHRIS MESSINA"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 2007
+    },
+    {
+      "text": "[g:Chris Messina] was the person who initially proposed the use of hashtags on Twitter.",
+      "media": "m1",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "STOWE BOYD",
+          "CHRIS MESSINA"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 2007
+    }
+  ],
+  "sources": [
+    "Hashtag — Wikipedia: https://en.wikipedia.org/wiki/Hashtag"
+  ]
+}
