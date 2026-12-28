@@ -84,7 +84,7 @@ def pick_cat(order, explore=.15):
     return random.choices(order, weights=[w[c] ** .5 for c in order])[0], 'by views'   # sqrt: lean in, don't go all-in
 
 def winners(k=3, min_views=20):
-    return [r for r in scored() if r['views'] >= min_views and r['cat'] not in ('memes', 'show', 'longmemes')][:k]
+    return [r for r in scored() if r['views'] >= min_views and r['cat'] not in ('memes', 'show', 'longmemes', 'city')][:k]
 
 def related(topic, n=20):
     # wikipedia "morelike" search -> similar articles to a hit topic

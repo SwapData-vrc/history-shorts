@@ -6,8 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto | sports | short | topic:<wikipedia title> | show | longmemes'
+        description: 'auto | sports | short | memes | city | city:<name> | topic:<wikipedia title> | show | longmemes'
         default: 'auto'
+      dry:
+        description: 'render only, no upload (video kept as a run artifact)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -73,6 +77,8 @@ jobs:
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          DRY: ${{ inputs.dry && '1' || '' }}
           MODE: ${{ inputs.mode || 'auto' }}
         run: python -u cloud_run.py
 
@@ -81,7 +87,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/meme_done.txt topics/meme_last.txt topics/quota_hit.txt topics/long_last.json topics/show_done.txt; do
+          for f in topics/auto_done.txt topics/auto topics/posted.tsv topics/meme_done.txt topics/city_done.txt topics/meme_last.txt topics/quota_hit.txt topics/long_last.json topics/show_done.txt; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if ! git diff --cached --quiet; then
@@ -98,6 +104,8 @@ jobs:
           path: |
             published/*.mp4
             manual/*.mp4
+            out/*.mp4
+            out/*.txt
           retention-days: 3
           if-no-files-found: ignore
 

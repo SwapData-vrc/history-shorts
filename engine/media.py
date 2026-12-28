@@ -7,7 +7,8 @@ API = 'https://commons.wikimedia.org/w/api.php'
 CACHE = Path(__file__).resolve().parent.parent / 'cache'
 
 def _strip(html):
-    return re.sub(r'<[^>]+>', '', html or '').strip()
+    html = re.sub(r'<style[^>]*>.*?</style>', '', html or '', flags=re.S)
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', html)).strip()
 
 def info(title, width=None):
     p = dict(action='query', prop='imageinfo', iiprop='url|size|extmetadata|mediatype',

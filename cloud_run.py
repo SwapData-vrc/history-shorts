@@ -18,12 +18,13 @@ LONG_EVERY_D = {'show': 15, 'longmemes': 7}     # show 2x/month, memes weekly
 LONG_KINDS = ('show', 'longmemes')
 # fixed daily posting times (eastern) = consistency. odd slots are sports edits
 SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
-SLOT_KIND = {0: 'explain', 1: 'sports', 2: 'explain', 3: 'memes', 4: 'sports', 5: 'explain'}
+SLOT_KIND = {0: 'explain', 1: 'sports', 2: 'city', 3: 'memes', 4: 'sports', 5: 'explain'}   # city: cinematic city edit / gdp then vs now
 POP_SHARE = .6       # pop culture gets the views -> most explain slots
 QUICK_SHARE = 1.0    # meme slot: written one-joke 8s shorts only. llm-written comps were unfunny (2026-12-27)
 MAX_UPLOADS_PT_DAY = 6
 EARLY_MIN = 20       # start making the video this long before the slot
-MODE = os.environ.get('MODE', 'auto').strip() or 'auto'   # auto | sports | short | topic:<wiki title> | show | longmemes
+MODE = os.environ.get('MODE', 'auto').strip() or 'auto'   # auto | sports | short | memes | city | city:<name> | topic:<wiki title> | show | longmemes
+DRY = os.environ.get('DRY', '').strip() == '1'                # render only, keep mp4 in out/
 JOB = os.environ.get('JOB', 'short')                       # short (shorts.yml) | long (long.yml)
 
 def quota_blocked():
@@ -88,6 +89,7 @@ def gate():
     return ok, why
 
 def upload(topic, cat, thumb=None, kind=''):
+    if DRY: return print('dry run: not uploading') or True
     publish.enqueue()
     if not list(publish.Q.glob('*.mp4')): return print('nothing uploadable')
     r = publish.upload_next()
@@ -97,7 +99,7 @@ def upload(topic, cat, thumb=None, kind=''):
     return True
 
 def main():
-    if not (SEC / 'token.json').exists(): sys.exit('YT_TOKEN secret missing')
+    if not (SEC / 'token.json').exists() and not DRY: sys.exit('YT_TOKEN secret missing')
     if quota_blocked(): return print('upload limit hit today, skip until midnight pacific')
     try:
         for r in stats.scored(stats.refresh())[:8]:
@@ -121,6 +123,7 @@ def main():
     extra = MODE != 'auto'          # forced posts don't use up a slot
     ok, why, kind = short_slot()
     if MODE in ('sports', 'short', 'explain', 'memes'): ok, kind = True, {'short': 'focus'}.get(MODE, MODE)
+    if MODE.startswith('city'): ok, kind = True, 'city'
     if MODE.startswith('topic:'): ok, kind = True, 'topic'
     if not ok: return print(why)
     print(why, '->', kind, flush=True)
@@ -132,6 +135,13 @@ def main():
         except Exception: traceback.print_exc(); mp4 = None
         if mp4: meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
         print('no meme comp -> why-video instead', flush=True); kind = 'explain'   # never leave the slot empty
+    if kind == 'city':
+        import city
+        nm, _, fmt = (MODE[5:] if MODE.startswith('city:') else '').partition(':')
+        try: mp4 = city.make(nm.strip() if nm.strip() in city.CITIES else None, fmt.strip() or None)
+        except Exception: traceback.print_exc(); mp4 = None
+        if mp4: upload(Path(mp4).stem, 'city', kind='extra' if extra else ''); return
+        print('no city video -> why-video instead', flush=True); kind = 'explain'
     made = None
     if kind == 'topic':
         t0 = MODE[6:].strip(); todo = [t0]; cat = next((c for c, ts in auto.seeds().items() if t0 in ts), 'pop culture')
