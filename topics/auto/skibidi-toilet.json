@@ -1,0 +1,69 @@
+{
+  "title": "The Toilet's Secret Inspiration #shorts",
+  "description": "Gerasimov’s early work used Garry’s Mod machinima, a popular late-2000s trend. He drew inspiration from a TikToker’s jerky acting and a recurring nightmare about toilets. The initial episodes were just 11 seconds long, featuring a singing toilet.”  \n\n#internethistory #memes #history",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+24%",
+  "auto": true,
+  "category": "internet",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Bolivian skibidi toilet cosplayers.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Monthly YouTube Views between DaFuqBoom and other popular channels.png",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Skibidi Toilet relationship diagram.png",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "TikTok dances and nightmares – it all started with a toilet.",
+      "media": "m0"
+    },
+    {
+      "text": "Gerasimov’s early work used [y:Garry’s Mod machinima], a popular late-2000s trend.",
+      "media": "m1",
+      "num": {
+        "v": "2000",
+        "label": "REWIND"
+      }
+    },
+    {
+      "text": "He drew inspiration from a TikToker’s jerky acting and a recurring nightmare about toilets.",
+      "media": "m2"
+    },
+    {
+      "text": "The initial episodes were just [y:11 seconds long], featuring a singing toilet.”  ",
+      "media": "m0",
+      "num": {
+        "v": "11",
+        "label": "seconds long"
+      }
+    },
+    {
+      "text": "Creative inspiration: sometimes it’s just a really weird dream.",
+      "media": "m1",
+      "emoji": "1f605"
+    },
+    {
+      "text": "Follow for more [y:stories like this].",
+      "media": "m2"
+    }
+  ],
+  "music_track": "Mesmerize",
+  "sources": [
+    "Skibidi Toilet — Wikipedia: https://en.wikipedia.org/wiki/Skibidi_Toilet"
+  ],
+  "renderer": "bold",
+  "style": "explain"
+}
