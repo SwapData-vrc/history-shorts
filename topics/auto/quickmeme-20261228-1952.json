@@ -1,0 +1,42 @@
+{
+  "title": "Nokia in 1865: a paper mill #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Hep Cats",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Midpoint Nokia Karaportti.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "Nokia in 1865: a paper mill",
+      "top": "Nokia in 1865: a paper mill",
+      "media": "m0",
+      "hold": 2.0
+    },
+    {
+      "text": "Nokia in 1865: a paper mill",
+      "top": "Nokia in 1865: a paper mill",
+      "media": "m0",
+      "hold": 4.6,
+      "punch": true,
+      "ptext": "NOKIA LATER: PHONES THAT SURVIVE EVERYTHING",
+      "stamp": "TRUE STORY",
+      "emoji": "1f480"
+    }
+  ],
+  "description": "True story: Nokia started in 1865 as a paper mill.\n\n#memes #history #funny",
+  "sources": [
+    "Nokia — Wikipedia: https://en.wikipedia.org/wiki/Nokia"
+  ]
+}

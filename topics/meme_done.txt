@@ -30,3 +30,5 @@ Annoying Orange
 Baghdad Battery
 Keyboard Cat
 Baarle-Hertog
+bank:Frisbee
+bank:Nokia
