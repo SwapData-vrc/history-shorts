@@ -1,0 +1,131 @@
+{
+  "title": "New York: 1960 vs 2025 #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "cine",
+  "auto": true,
+  "category": "city",
+  "music": "library",
+  "music_track": "Eternal Hope",
+  "music_alt": [
+    "Mesmerizing Galaxy",
+    "Inspired",
+    "Lightless Dawn"
+  ],
+  "media": {
+    "m0": {
+      "commons": "File:New York City (New York, USA), Manhattan -- 2012 -- 6744.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Brooklyn Botanic Garden New York May 2015 panorama 2.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Brooklyn Bridge and the Lower Manhattan skyline from Pebble Beach, New York.jpg",
+      "width": 3840
+    },
+    "m3": {
+      "commons": "File:New York City (New York, USA), Empire State Building -- 2012 -- 6448.jpg",
+      "width": 3840
+    },
+    "m4": {
+      "commons": "File:Brooklyn Bridge from the boat on the East River, New York City, 20231001 1050 0948.jpg",
+      "width": 3840
+    },
+    "m5": {
+      "commons": "File:Scary clouds over New York City!.jpg",
+      "width": 3840
+    },
+    "o0": {
+      "commons": "File:New York Skyline 1960 1.jpg",
+      "width": 3840
+    },
+    "o1": {
+      "commons": "File:USS Mitscher (DL-2) at New York in May 1957.jpg",
+      "width": 3840
+    }
+  },
+  "parts": [
+    {
+      "beats": 8,
+      "media": [
+        "o0",
+        "o1"
+      ],
+      "bw": true,
+      "cut": 4,
+      "texts": [
+        {
+          "t": "U.S. GDP in 1960",
+          "kind": "label"
+        },
+        {
+          "t": "",
+          "kind": "num",
+          "v": 541988586206.897,
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m0",
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "texts": [
+        {
+          "t": "U.S. GDP in 2025",
+          "kind": "label"
+        },
+        {
+          "t": "",
+          "kind": "num",
+          "v": 30769700000000.0,
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m4",
+        "m5"
+      ],
+      "texts": [
+        {
+          "t": "New York",
+          "kind": "title"
+        },
+        {
+          "t": "The Big Apple",
+          "kind": "sub",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m4",
+        "m5"
+      ],
+      "texts": [
+        {
+          "t": "The City That Never Sleeps",
+          "kind": "big"
+        }
+      ]
+    }
+  ],
+  "description": "U.S. GDP: $542 billion in 1960, $30.8 trillion in 2025. World Bank, current US dollars (not adjusted for inflation).\n\nNew York — The Big Apple, The City That Never Sleeps, Gotham.\n\n#newyork #cinematic #travel #citylife",
+  "sources": [
+    "World Bank, GDP (current US$) USA: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=US",
+    "Nicknames: Nicknames of New York City — Wikipedia: https://en.wikipedia.org/wiki/Nicknames_of_New_York_City"
+  ]
+}
