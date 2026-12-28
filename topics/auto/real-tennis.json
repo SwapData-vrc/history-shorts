@@ -1,0 +1,61 @@
+{
+  "title": "Real Tennis Balls? Seriously? #shorts",
+  "description": "The balls are made of cork, tightly wound with fabric tape. They weigh 71 grams - much heavier than your lawn tennis ball. Professionals hand-sew these balls, producing around 60 at a time.\n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+22%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Jesmond-Dene-tennis-court.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Ballhaus coburg.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Description of a Real Tennis court, 19th century.jpg",
+      "width": 1920
+    },
+    "m3": {
+      "commons": "File:Newmarket-Suffolk-tennis-court.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "Did you know tennis balls used to be made of cork?",
+      "media": "m0"
+    },
+    {
+      "text": "The balls are made of cork, tightly wound with fabric tape.",
+      "media": "m1"
+    },
+    {
+      "text": "They weigh [r:71] grams - much heavier than your lawn tennis ball.",
+      "media": "m2"
+    },
+    {
+      "text": "Professionals [y:hand-sew these balls], producing around [r:60] at a time.",
+      "media": "m3"
+    },
+    {
+      "text": "Follow for more [y:sports history].",
+      "media": "m1"
+    }
+  ],
+  "music_track": "Volatile Reaction",
+  "sources": [
+    "Real tennis — Wikipedia: https://en.wikipedia.org/wiki/Real_tennis"
+  ],
+  "tag": "Real tennis",
+  "renderer": "bold",
+  "style": "edit"
+}
