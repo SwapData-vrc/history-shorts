@@ -1,0 +1,165 @@
+{
+  "title": "Trollface Made $100,000 #shorts",
+  "description": "Carlos Ramirez drew it in Microsoft Paint in 2008. It earned over $100,000 in licensing fees alone. Even Russian military radios used it during the invasion.\n\n#internethistory #memes #history",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "internet",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Trollface makeup.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "A college student drew a face. It became a global obsession.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      },
+      "year": 2008,
+      "stamp": "2008"
+    },
+    {
+      "text": "Carlos Ramirez drew it in [y:Microsoft Paint] in [r:2008].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      },
+      "year": 2008
+    },
+    {
+      "text": "It earned over $[r:100,000] in licensing fees alone.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      },
+      "year": 2008
+    },
+    {
+      "text": "Even [y:Russian military radios] used it during the invasion.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      },
+      "year": 2008
+    },
+    {
+      "text": "Quick guess: Who created the Trollface image?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "REBECCA BLACK",
+          "CARLOS RAMIREZ"
+        ],
+        "answer": 1
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      },
+      "year": 2008
+    },
+    {
+      "text": "[g:Carlos Ramirez] created the iconic Trollface image.",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "REBECCA BLACK",
+          "CARLOS RAMIREZ"
+        ],
+        "answer": 1
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      },
+      "year": 2008
+    }
+  ],
+  "music_track": "Cipher",
+  "sources": [
+    "Trollface — Wikipedia: https://en.wikipedia.org/wiki/Trollface"
+  ]
+}
