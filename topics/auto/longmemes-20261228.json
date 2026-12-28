@@ -1,0 +1,338 @@
+{
+ "title": "30 History Memes That Are Actually True (Vol. 1)",
+ "kind": "memes",
+ "category": "memes",
+ "thumb": "30 TRUE HISTORY MEMES",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+10%",
+ "music_track": "Sneaky Snitch",
+ "media": {
+  "m0": {
+   "commons": "File:Game-Boy-FL.png",
+   "width": 1920
+  },
+  "m1": {
+   "commons": "File:English Wikipedia HomePage 2001-12-20.png",
+   "width": 1920
+  },
+  "m2": {
+   "commons": "File:Fortnite Pro-Am stadium at E3 2018 3.jpg",
+   "width": 3840
+  },
+  "m3": {
+   "commons": "File:Roger Federer 2015 (cropped).jpg",
+   "width": 1920
+  },
+  "m4": {
+   "commons": "File:Rubber duckies So many ducks.jpg",
+   "width": 3840
+  },
+  "m5": {
+   "commons": "File:Joseph Karl Stieler's Beethoven mit dem Manuskript der Missa solemnis.jpg",
+   "width": 1920
+  },
+  "m6": {
+   "commons": "File:\"Technicolor is natural color\" Paul Whiteman stars in the King of Jazz - from, The Film Daily, Jul-Dec 1930 (page 218 crop).jpg",
+   "width": 1920
+  },
+  "m7": {
+   "commons": "File:Hsi Lai Temple no Pokemon go allowed.jpg",
+   "width": 1920
+  },
+  "m8": {
+   "commons": "File:Voyage dans la lune title card.png",
+   "width": 3840
+  },
+  "m9": {
+   "commons": "File:Harlem Shake meme B-Town ASU.jpg",
+   "width": 1920
+  },
+  "m10": {
+   "commons": "File:The Earth seen from Apollo 17 with transparent background.png",
+   "width": 1920
+  },
+  "m11": {
+   "commons": "File:Hsi Lai Temple no Pokemon go allowed.jpg",
+   "width": 1920
+  },
+  "m12": {
+   "commons": "File:Distancia a la costa.png",
+   "width": 3840
+  },
+  "m13": {
+   "commons": "File:45 record.png",
+   "width": 1920
+  },
+  "m14": {
+   "commons": "File:Deceased emu during Emu War.jpg",
+   "width": 1920
+  },
+  "m15": {
+   "commons": "File:Armandas.jpg",
+   "width": 1920
+  },
+  "m16": {
+   "commons": "File:Grumpy Cat (14556024763) (cropped).jpg",
+   "width": 1920
+  },
+  "m17": {
+   "commons": "File:James Industries Original Slinky.jpg",
+   "width": 1920
+  },
+  "m18": {
+   "commons": "File:Bundesarchiv B 145 Bild-F025952-0015, Bonn, Gesundheitsamt, Schutzimpfung.jpg",
+   "width": 3840
+  },
+  "m19": {
+   "commons": "File:Aegopodium podagraria1 ies.jpg",
+   "width": 3840
+  },
+  "m20": {
+   "commons": "File:Gangwon 2024 Youth Olympic Games Short Track 05 (53478267717).jpg",
+   "width": 3840
+  },
+  "m21": {
+   "commons": "File:1958 VM-final Sverige-Brasilien.jpg",
+   "width": 3840
+  },
+  "m22": {
+   "commons": "File:Maradona shilton mano dios.jpg",
+   "width": 3840
+  },
+  "m23": {
+   "commons": "File:Christmas Truce 1914 IWM Q 50719.jpg",
+   "width": 3840
+  },
+  "m24": {
+   "commons": "File:BAS 24, Brussels (P1170205-RR).jpg",
+   "width": 3840
+  },
+  "m25": {
+   "commons": "File:Caspar David Friedrich - Two Men by the Sea - WGA8249.jpg",
+   "width": 3840
+  },
+  "m26": {
+   "commons": "File:JU Mannequin challenge 01.jpg",
+   "width": 3840
+  },
+  "m27": {
+   "commons": "File:Flickr - Carine06 - The umpire (1) (cropped).jpg",
+   "width": 1920
+  },
+  "m28": {
+   "commons": "File:Ruth Handler 1961 (cropped).jpg",
+   "width": 1920
+  },
+  "m29": {
+   "commons": "File:Chrome on Linux.png",
+   "width": 3840
+  }
+ },
+ "segs": [
+  {
+   "type": "card",
+   "text": "30 history memes",
+   "sub": "EVERY ONE IS TRUE",
+   "say": "30 history memes, and every single one is based on a real fact."
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a Game Boy, just trying to be cool.",
+   "media": "m0"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You’re trying to explain Wikipedia’s origins to someone.",
+   "media": "m1"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re trying to explain Fortnite’s 43 seasons to your family.",
+   "media": "m2"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re a tennis coach trying to explain the Big Four.",
+   "media": "m3"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are the Queen's bathroom duck.",
+   "media": "m4"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re a young Beethoven, being dragged from bed for lessons!",
+   "media": "m5"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You’re explaining to your friends that Technicolor started with three black and white films.",
+   "media": "m6"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You’re trying to catch a Pokémon and it’s in a really weird place.",
+   "media": "m7"
+  },
+  {
+   "type": "meme",
+   "text": "Me: ... Also me: ... explaining to my friends that Professor Barbenfouillis was a star in 300 of his films!",
+   "media": "m8"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you're trying to explain a viral trend to your grandparents.",
+   "media": "m9"
+  },
+  {
+   "type": "card",
+   "text": "Round 2",
+   "sub": "KEEP GOING"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You're trying to explain a really loud ice sound to your friends.",
+   "media": "m10"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You're trying to catch a rare Pokémon and end up in a random location.",
+   "media": "m11"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are trying to get to the farthest point, but the ice keeps moving!",
+   "media": "m12"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are AutoTune, desperately trying to fix everything!",
+   "media": "m13"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a Lewis gunner trying to take down emus.",
+   "media": "m14"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are trying to explain hashtags to your grandparents.",
+   "media": "m15"
+  },
+  {
+   "type": "meme",
+   "text": "Me: ... Also me: managing a celebrity cat's travel arrangements, chauffeur, and unlimited Friskies.",
+   "media": "m16"
+  },
+  {
+   "type": "meme",
+   "text": "POV: You’re trying to explain to your friends that a Slinky can ‘walk’.",
+   "media": "m17"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re a virus trying to cause chaos, but the vaccines are winning!",
+   "media": "m18"
+  },
+  {
+   "type": "meme",
+   "text": "Me: ... Also me: wondering why my toothbrush is in the Pacific Ocean.",
+   "media": "m19"
+  },
+  {
+   "type": "card",
+   "text": "Round 3",
+   "sub": "KEEP GOING"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re trying to win, but you just got a Bullet Bill.",
+   "media": "m20"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you're trying to explain Pelé's early success to someone.",
+   "media": "m21"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re trying to explain to your friends that goal.",
+   "media": "m22"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a soldier wishing for a football game.",
+   "media": "m23"
+  },
+  {
+   "type": "meme",
+   "text": "Me: ...Also me: convincing everyone dinosaurs can't have babies.",
+   "media": "m24"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a farmer trying to grow tomatoes in 1816.",
+   "media": "m25"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you’re a football team trying to celebrate a win.",
+   "media": "m26"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a tennis ball trying to decide which player to serve to.",
+   "media": "m27"
+  },
+  {
+   "type": "meme",
+   "text": "POV: you are a studio trying to one-up a filmmaker.",
+   "media": "m28"
+  },
+  {
+   "type": "meme",
+   "text": "Me: I’m building the internet. Also me: Let’s just use hyperlinks!",
+   "media": "m29"
+  },
+  {
+   "type": "card",
+   "text": "Which one got you?",
+   "sub": "PAST TENSE",
+   "say": "Which one got you? Tell me in the comments, and subscribe for more."
+  }
+ ],
+ "description": "The real fact behind each meme:\n1. Gunpei Yokoi championed 'lateral thinking with withered technology,' favoring affordable and reliable mature technologies over cutting-edge ones.\n2. Wikipedia began as a 'feeder' project for Nupedia, a collaborative online encyclopedia, proposed by Larry Sanger in 2001.\n3. Fortnite Battle Royale has had 43 continuous seasons and 8 \"Chapters\" as of December 2026.\n4. Federer, Nadal, Djokovic, and Murray are collectively known as the Big Four, creating the Golden Era of men’s tennis.\n5. Queen Elizabeth II had a rubber duck in her bathroom that wore an inflatable crown.\n6. Beethoven's father, Johann, taught him intensively, often reducing him to tears with late-night lessons.\n7. The first version, Process 1, was introduced in 1916, and improved versions followed over several decades.\n8. Some Gyms and PokéStops have been placed in problematic locations such as the Korean Demilitarized Zone and the abandoned Bagram Air Force Base.\n9. Georges Méliès played the leading role in at least 300 of his 520 films.\n10. 4,000 Harlem Shake videos were uploaded to YouTube on February 10, 2013.\n11. NOAA determined Bloop's sound was consistent with noises from glacial movements, exceeding 5,000 km in range.\n12. Some Gyms and PokéStops have been placed in problematic locations, such as the Korean Demilitarized Zone and the abandoned Bagram Air Force Base.\n13. The northern pole of inaccessibility is constantly moving due to the flow of sea ice, making a permanent structure impossible.\n14. AutoTune shifts pitches to the nearest true, correct semitone.\n15. Soldiers armed with Lewis guns attempted to reduce emu numbers, but the emus split into groups making the operation uneconomic.\n16. Hashtags were initially proposed by Chris Messina to simplify content search on Twitter.\n17. Friskies paid for Grumpy Cat a first-class flight, private hotel room, personal assistant, chauffeur, and unlimited food and water during her promotional appearances.\n18. A Slinky descends end-over-end down a flight of steps as it stretches and re-forms itself.\n19. Two types of polio vaccine, inactivated and oral, are used to prevent poliomyelitis, with high vaccination rates leading to a dramatic reduction in cases.\n20. Researchers found relatively high concentrations of marine debris accumulating in regions governed by ocean currents.\n21. Bullet Bills are powerful items that give the player invincibility while auto-piloting them forward at great speed.\n22. Pelé was initially considered too young to play in a futsal tournament, but he became the top scorer with 14 or 15 goals.\n23. Maradona said the goal was 'a little with the head of Maradona and a little with the hand of God'.\n24. Several meetings ended in carolling and football against each other between British and German soldiers.\n25. The dinosaurs were all made female by chromosome manipulation to prevent breeding.\n26. Crop failures in New England and other regions due to unusually cold temperatures and a persistent 'dry fog' during the Year Without a Summer.\n27. The Mannequin Challenge became popular with professional athletes and sports teams, including the Pittsburgh Steelers and Penn State Football.\n28. Isner drank a 'recovery shake' and took an ice bath after the match to recover.\n29. Christopher Nolan negotiated a deal with Universal Pictures including a $100 million budget and a 100-day exclusive theatrical window for Oppenheimer.\n30. Tim Berners-Lee adopted concepts from his private ENQUIRE system and Ted Nelson’s hypertext model that relied on hyperlinks.\n\n#memes #history #historymemes",
+ "sources": [
+  "Game Boy — Wikipedia: https://en.wikipedia.org/wiki/Game_Boy",
+  "Wikipedia — Wikipedia: https://en.wikipedia.org/wiki/Wikipedia",
+  "Fortnite — Wikipedia: https://en.wikipedia.org/wiki/Fortnite",
+  "Roger Federer — Wikipedia: https://en.wikipedia.org/wiki/Roger_Federer",
+  "Rubber duck — Wikipedia: https://en.wikipedia.org/wiki/Rubber_duck",
+  "Ludwig van Beethoven — Wikipedia: https://en.wikipedia.org/wiki/Ludwig_van_Beethoven",
+  "Technicolor — Wikipedia: https://en.wikipedia.org/wiki/Technicolor",
+  "Pokémon Go — Wikipedia: https://en.wikipedia.org/wiki/Pokémon_Go",
+  "A Trip to the Moon — Wikipedia: https://en.wikipedia.org/wiki/A_Trip_to_the_Moon",
+  "Harlem Shake (meme) — Wikipedia: https://en.wikipedia.org/wiki/Harlem_Shake_(meme)",
+  "Bloop — Wikipedia: https://en.wikipedia.org/wiki/Bloop",
+  "Pokémon Go — Wikipedia: https://en.wikipedia.org/wiki/Pokémon_Go",
+  "Pole of inaccessibility — Wikipedia: https://en.wikipedia.org/wiki/Pole_of_inaccessibility",
+  "AutoTune — Wikipedia: https://en.wikipedia.org/wiki/AutoTune",
+  "Emu War — Wikipedia: https://en.wikipedia.org/wiki/Emu_War",
+  "Hashtag — Wikipedia: https://en.wikipedia.org/wiki/Hashtag",
+  "Grumpy Cat — Wikipedia: https://en.wikipedia.org/wiki/Grumpy_Cat",
+  "Slinky — Wikipedia: https://en.wikipedia.org/wiki/Slinky",
+  "Polio vaccine — Wikipedia: https://en.wikipedia.org/wiki/Polio_vaccine",
+  "Great Pacific Garbage Patch — Wikipedia: https://en.wikipedia.org/wiki/Great_Pacific_Garbage_Patch",
+  "Mario Kart — Wikipedia: https://en.wikipedia.org/wiki/Mario_Kart",
+  "Pelé — Wikipedia: https://en.wikipedia.org/wiki/Pelé",
+  "The hand of God — Wikipedia: https://en.wikipedia.org/wiki/The_hand_of_God",
+  "Christmas truce — Wikipedia: https://en.wikipedia.org/wiki/Christmas_truce",
+  "Jurassic Park — Wikipedia: https://en.wikipedia.org/wiki/Jurassic_Park",
+  "Year Without a Summer — Wikipedia: https://en.wikipedia.org/wiki/Year_Without_a_Summer",
+  "Mannequin Challenge — Wikipedia: https://en.wikipedia.org/wiki/Mannequin_Challenge",
+  "Isner–Mahut match at the 2010 Wimbledon Championships — Wikipedia: https://en.wikipedia.org/wiki/Isner–Mahut_match_at_the_2010_Wimbledon_Championships",
+  "Barbenheimer — Wikipedia: https://en.wikipedia.org/wiki/Barbenheimer",
+  "World Wide Web — Wikipedia: https://en.wikipedia.org/wiki/World_Wide_Web"
+ ]
+}
