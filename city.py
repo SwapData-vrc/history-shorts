@@ -93,7 +93,7 @@ def ok_title(t, city):
 
 def transcodes(c):
     # commons transcode urls, best first: .../commons/transcoded/a/ab/F.webm/F.webm.2160p.vp9.webm
-    u = c['url']; m = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons/)(\w/\w\w/)([^/]+)$', u)
+    u = c['url'].split('?')[0]; m = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons/)(\w/\w\w/)([^/]+)$', u)
     if not m: return [u]
     base = f'{m[1]}transcoded/{m[2]}{m[3]}/{m[3]}'
     return [f'{base}.{r}p.vp9.webm' for r in (2160, 1440, 1080) if c['h'] >= r] + [u]
