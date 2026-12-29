@@ -1,0 +1,157 @@
+{
+  "title": "It Started With a Shark #shorts",
+  "description": "It began as a German video about a shark. Then, a South Korean company made it a global sensation. Now, it's the most-watched video ever, with 7.04 billion views.\n\n#internethistory #memes #history",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+20%",
+  "auto": true,
+  "category": "internet",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "card": true
+    }
+  },
+  "beats": [
+    {
+      "text": "The song that broke YouTube… started with a German shark dance.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1
+          ],
+          [
+            0.45,
+            0.45,
+            1.25
+          ]
+        ]
+      }
+    },
+    {
+      "text": "It began as a [y:German video about a shark].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.4,
+            0.5,
+            1.3
+          ],
+          [
+            0.6,
+            0.5,
+            1.3
+          ]
+        ]
+      }
+    },
+    {
+      "text": "Then, a [y:South Korean company] made it a global sensation.",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.4,
+            1.5
+          ],
+          [
+            0.5,
+            0.55,
+            1.15
+          ]
+        ]
+      }
+    },
+    {
+      "text": "Now, it's the most-watched video ever, with [y:7.[r:04] billion views].",
+      "media": "m0",
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.6,
+            0.5,
+            1.1
+          ],
+          [
+            0.4,
+            0.45,
+            1.35
+          ]
+        ]
+      }
+    },
+    {
+      "text": "Quick guess: What country produced the most-viewed YouTube video?",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "SOUTH KOREA",
+          "GERMANY"
+        ],
+        "answer": 0
+      },
+      "countdown": 3,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.6
+          ],
+          [
+            0.5,
+            0.5,
+            1.9
+          ]
+        ]
+      }
+    },
+    {
+      "text": "[g:South Korea] produced the most-viewed YouTube video, ‘Baby Shark’",
+      "media": "m0",
+      "overlay": "quiz",
+      "quiz": {
+        "options": [
+          "SOUTH KOREA",
+          "GERMANY"
+        ],
+        "answer": 0
+      },
+      "reveal": true,
+      "media_opts": {
+        "start": 0,
+        "kb": [
+          [
+            0.5,
+            0.5,
+            1.9
+          ],
+          [
+            0.5,
+            0.5,
+            1.2
+          ]
+        ]
+      }
+    }
+  ],
+  "music_track": "Interloper",
+  "sources": [
+    "Baby Shark — Wikipedia: https://en.wikipedia.org/wiki/Baby_Shark"
+  ]
+}
