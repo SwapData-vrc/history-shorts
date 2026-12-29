@@ -1,0 +1,65 @@
+{
+  "title": "5 Years to a Farm #shorts",
+  "description": "The game started as a fix for a series. Eric Barone, a former usher, built it alone. It now sells 50 million copies worldwide.\n\n#gaming #retrogaming #gaminghistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+24%",
+  "auto": true,
+  "category": "gaming",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:BrickCon 2024, Stardew Valley.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Hackfort 2019 - Developing Stardew Valley with Eric Barone 03.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Stardew Valley (29483758292).jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "It took five years to build a farm. But why?",
+      "media": "m0"
+    },
+    {
+      "text": "The game started as a fix for a series.",
+      "media": "m1"
+    },
+    {
+      "text": "[y:Eric Barone], a former usher, built it alone.",
+      "media": "m2"
+    },
+    {
+      "text": "It now sells [r:50] million copies worldwide.",
+      "media": "m0",
+      "num": {
+        "v": "50 million",
+        "label": "copies worldwide"
+      }
+    },
+    {
+      "text": "Farmers are weird. Seriously.",
+      "media": "m1",
+      "emoji": "1f605"
+    },
+    {
+      "text": "Follow for more [y:stories like this].",
+      "media": "m2"
+    }
+  ],
+  "music_track": "Gathering Darkness",
+  "sources": [
+    "Stardew Valley — Wikipedia: https://en.wikipedia.org/wiki/Stardew_Valley"
+  ],
+  "renderer": "bold",
+  "style": "explain"
+}
