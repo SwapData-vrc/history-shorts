@@ -1,0 +1,42 @@
+{
+  "title": "George de Mestral picking burrs off his dog after a walk #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Fluffing a Duck",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Velcro Hooks.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "George de Mestral picking burrs off his dog after a walk",
+      "top": "George de Mestral picking burrs off his dog after a walk",
+      "media": "m0",
+      "hold": 2.8600000000000003
+    },
+    {
+      "text": "George de Mestral picking burrs off his dog after a walk",
+      "top": "George de Mestral picking burrs off his dog after a walk",
+      "media": "m0",
+      "hold": 4.2,
+      "punch": true,
+      "ptext": "ALSO GEORGE: INVENTS VELCRO",
+      "stamp": "TRUE STORY",
+      "emoji": "1f92f"
+    }
+  ],
+  "description": "True story: George de Mestral got the idea for Velcro from burrs that stuck to his dog's fur.\n\n#memes #history #funny",
+  "sources": [
+    "Velcro — Wikipedia: https://en.wikipedia.org/wiki/Velcro"
+  ]
+}
