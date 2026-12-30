@@ -2,7 +2,7 @@
 import json, hashlib, re, time, requests
 from pathlib import Path
 
-UA = {'User-Agent': 'HistoryShortsEngine/0.1 (personal educational video renderer; low volume)'}
+UA = {'User-Agent': 'PastTenseShorts/1.0 (https://github.com/SwapData-vrc/history-shorts; low-volume video renderer)'}
 API = 'https://commons.wikimedia.org/w/api.php'
 CACHE = Path(__file__).resolve().parent.parent / 'cache'
 

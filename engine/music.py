@@ -5,7 +5,7 @@ from pathlib import Path
 
 CACHE = Path(__file__).resolve().parent.parent / 'cache' / 'music'
 BASE = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'
-UA = {'User-Agent': 'HistoryShortsEngine/0.1 (personal educational video renderer; low volume)'}
+UA = {'User-Agent': 'PastTenseShorts/1.0 (https://github.com/SwapData-vrc/history-shorts; low-volume video renderer)'}
 TRACKS = ['Investigations', 'Sneaky Snitch', 'Fluffing a Duck', 'Monkeys Spinning Monkeys', 'Hep Cats',
           'Pixel Peeker Polka - faster', 'Scheming Weasel faster', 'Local Forecast - Elevator', 'Cipher',
           'Volatile Reaction', 'Wallpaper', 'Carefree']

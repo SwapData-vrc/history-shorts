@@ -125,6 +125,7 @@ def commons_clips(city, k=4, per=2):
             s = random.uniform(.08, .85) * c['dur']
             p = CHUNKS / f"{abs(hash((c['title'], int(s)))) % 10**10}.mp4"
             for url in urls[:]:
+                time.sleep(4)   # upload.wikimedia.org 429s bursts from runner ips
                 try:
                     chunk(url, s, 6.5, p, random.choice([.3, .5, .7]))
                     out.append(({'chunk': str(p), 'meta': dict(title=c['title'], license=c['lic'], artist=c['artist'], page=c['page'])}, p)); break
