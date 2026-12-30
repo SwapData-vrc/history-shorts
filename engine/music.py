@@ -48,6 +48,20 @@ def beat_grid(path, n_sec, sr=22050):
     phase = max(range(k), key=lambda p: on[p::k].sum()) / fps
     return [phase + i * period for i in range(int(n_sec / period) + 2)]
 
+# user-picked tracks: encrypted in repo (repo is public -> no plain copy), key = MUSIC_KEY secret
+PRIVATE = {'X-COOL!': ('xcool.m4a.enc', 'Music: X-COOL! (Instrumental - Ultra Slowed) - tienanh109')}
+
+def private(name):
+    import os, subprocess
+    k = os.environ.get('MUSIC_KEY', '').strip()
+    src = Path(__file__).resolve().parent.parent / 'assets' / 'tracks' / PRIVATE[name][0]
+    if not k or not src.exists(): raise ValueError('no MUSIC_KEY / file')
+    CACHE.mkdir(parents=True, exist_ok=True); out = CACHE / f'{name}.m4a'
+    if not out.exists() or out.stat().st_size < 100000:
+        subprocess.run(['openssl', 'enc', '-d', '-aes-256-cbc', '-pbkdf2', '-in', str(src), '-out', str(out), '-pass', 'env:MK'],
+                       env={**os.environ, 'MK': k}, check=True, capture_output=True)
+    return out
+
 def pick(seed, prefer=None):
     # -> (path, credit). stable per video, tries others if a download fails
     names = TRACKS[:]; random.Random(hashlib.sha1(seed.encode()).hexdigest()).shuffle(names)
@@ -55,6 +69,6 @@ def pick(seed, prefer=None):
         if p in names: names.remove(p)
         names.insert(0, p)
     for n in names:
-        try: return get(n), credit(n)
+        try: return (private(n), PRIVATE[n][1]) if n in PRIVATE else (get(n), credit(n))
         except Exception as e: print('  music fail', n, str(e)[:60])
     return None, None

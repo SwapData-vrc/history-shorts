@@ -230,7 +230,7 @@ def make(city=None, fmt=None):
     if nick: sources.append(f"Nicknames: {c.get('nick_src', city)} — Wikipedia: https://en.wikipedia.org/wiki/{c.get('nick_src', city).replace(' ', '_')}")
     tagn = re.sub(r'\W', '', s.lower()); nk = ' — ' + ', '.join(nick) if nick else ''
     T = {'title': title, 'channel': auto.CH, 'renderer': 'cine', 'auto': True, 'category': 'city', 'music': 'library',
-         'music_track': (mt := random.choice(TRACKS)), 'music_alt': random.sample([t for t in TRACKS if t != mt], 3), 'media': media_d, 'parts': parts,
+         'music_track': 'X-COOL!' if os.environ.get('MUSIC_KEY', '').strip() else random.choice(TRACKS), 'music_alt': random.sample(TRACKS, 4), 'media': media_d, 'parts': parts,
          'description': (desc + '\n\n' if desc else '') + f"{s}{nk}.\n\n#{tagn} #cinematic #travel #citylife",
          'sources': sources}
     slug = f"city-{re.sub(r'[^a-z]+', '-', s.lower()).strip('-')}-{time.strftime('%Y%m%d-%H%M')}"

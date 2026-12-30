@@ -78,6 +78,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
           DRY: ${{ inputs.dry && '1' || '' }}
           MODE: ${{ inputs.mode || 'auto' }}
         run: python -u cloud_run.py
