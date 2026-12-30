@@ -1,0 +1,42 @@
+{
+  "title": "Nintendo in 1889: playing cards #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Monkeys Spinning Monkeys",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:App-augmented-reality-game-gps-163042 (cropped).jpg",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Nintendo in 1889: playing cards",
+      "top": "Nintendo in 1889: playing cards",
+      "media": "m0",
+      "hold": 2.0
+    },
+    {
+      "text": "Nintendo in 1889: playing cards",
+      "top": "Nintendo in 1889: playing cards",
+      "media": "m0",
+      "hold": 4.8,
+      "punch": true,
+      "ptext": "NINTENDO NOW: A PLUMBER WHO EATS MUSHROOMS",
+      "stamp": "TRUE STORY",
+      "emoji": "1f92f"
+    }
+  ],
+  "description": "True story: Nintendo was founded in 1889 to make handmade hanafuda playing cards.\n\n#memes #history #funny",
+  "sources": [
+    "Nintendo — Wikipedia: https://en.wikipedia.org/wiki/Nintendo"
+  ]
+}
