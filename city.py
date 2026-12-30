@@ -77,6 +77,7 @@ def commons_search(q, n=50, video=True):
         try:
             r = requests.get(media.API, params=dict(action='query', generator='search', gsrsearch=q + (' filetype:video' if video else ' filetype:bitmap'),
                              gsrnamespace=6, gsrlimit=n, prop='imageinfo', iiprop='size|extmetadata|url', format='json'), headers=UA, timeout=40).json()
+            if 'error' in r: raise RuntimeError(str(r['error'].get('code')))   # e.g. cirrussearch-too-busy -> json, not http error
             break
         except Exception as e: print('  commons search retry', str(e)[:40]); time.sleep(8 * (i + 1))
     else: return []
