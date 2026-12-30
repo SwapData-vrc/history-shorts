@@ -1,0 +1,107 @@
+{
+  "title": "bro one day we should go to Edinburgh #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "cine",
+  "auto": true,
+  "category": "city",
+  "music": "library",
+  "music_track": "Lightless Dawn",
+  "music_alt": [
+    "Floating Cities",
+    "Dreams Become Real",
+    "Mesmerizing Galaxy"
+  ],
+  "media": {
+    "m0": {
+      "commons": "File:Edinburgh cityscapes - aerial - 2025-04-19 02.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Edinburgh cityscapes - aerial - 2025-04-19 01.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Edinburgh cityscapes - aerial - panorama - 2025-04-19 05.jpg",
+      "width": 3840
+    },
+    "m3": {
+      "commons": "File:Edinburgh cityscapes - aerial - 2025-04-18 08.jpg",
+      "width": 3840
+    },
+    "m4": {
+      "commons": "File:Edinburgh cityscapes - aerial - 2025-04-19 19.jpg",
+      "width": 3840
+    },
+    "m5": {
+      "commons": "File:Edinburgh old town panorama 20211019.jpg",
+      "width": 3840
+    },
+    "m6": {
+      "commons": "File:Waverley and Edinburgh skyline June 2014.jpeg",
+      "width": 3840
+    },
+    "m7": {
+      "commons": "File:Old College, Edinburgh - aerial - 2025-04-19 02.jpg",
+      "width": 3840
+    },
+    "m8": {
+      "commons": "File:Edinburgh Waverley railway station - aerial - 2025-04-19 02.jpg",
+      "width": 3840
+    },
+    "m9": {
+      "commons": "File:Old College, Edinburgh - aerial - 2025-04-19 05.jpg",
+      "width": 3840
+    }
+  },
+  "parts": [
+    {
+      "beats": 8,
+      "media": [
+        "m0",
+        "m1",
+        "m2"
+      ],
+      "texts": [
+        {
+          "t": "\"bro one day we should go to Edinburgh\"",
+          "kind": "hook"
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m3",
+        "m4",
+        "m5",
+        "m6"
+      ],
+      "texts": [
+        {
+          "t": "Edinburgh",
+          "kind": "title"
+        },
+        {
+          "t": "The Athens of the North",
+          "kind": "sub",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 4,
+      "media": [
+        "m7",
+        "m8"
+      ],
+      "flash": false
+    }
+  ],
+  "description": "Edinburgh — The Athens of the North.\n\n#edinburgh #cinematic #travel #citylife",
+  "sources": [
+    "Nicknames: Edinburgh — Wikipedia: https://en.wikipedia.org/wiki/Edinburgh"
+  ]
+}
