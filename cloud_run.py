@@ -18,7 +18,7 @@ LONG_EVERY_D = {'show': 15, 'longmemes': 7}     # show 2x/month, memes weekly
 LONG_KINDS = ('show', 'longmemes')
 # fixed daily posting times (eastern) = consistency. odd slots are sports edits
 SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
-SLOT_KIND = {0: 'explain', 1: 'sports', 2: 'city', 3: 'memes', 4: 'sports', 5: 'explain'}   # city: cinematic city edit / gdp then vs now
+SLOT_KIND = {0: 'explain', 1: 'edit', 2: 'city', 3: 'memes', 4: 'edit', 5: 'edit'}   # city: cinematic city edit / gdp then vs now. edit: movie edits posted from the home pc (edit bank), cloud skips
 POP_SHARE = .6       # pop culture gets the views -> most explain slots
 QUICK_SHARE = 1.0    # meme slot: written one-joke 8s shorts only. llm-written comps were unfunny (2026-12-27)
 MAX_UPLOADS_PT_DAY = 6
@@ -77,6 +77,7 @@ def short_slot():
     ts = [r['t'] for r in rows if r['cat'] not in LONG_KINDS and r.get('kind') != 'extra']
     if any(t >= s.timestamp() - 3600 for t in ts): return False, f'slot {s:%H:%M} done, next in {next_slot_min():.0f} min', None
     if now - s > dt.timedelta(hours=3): return False, f'slot {s:%H:%M} missed, next in {next_slot_min():.0f} min', None
+    if SLOT_KIND[i] == 'edit': return False, f'slot {s:%H:%M} = edit slot (home pc posts it), next in {next_slot_min():.0f} min', None
     return True, f'slot {s:%H:%M} ET open', SLOT_KIND[i]
 
 def gate():
