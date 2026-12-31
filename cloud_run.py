@@ -18,7 +18,7 @@ LONG_EVERY_D = {'show': 15, 'longmemes': 7}     # show 2x/month, memes weekly
 LONG_KINDS = ('show', 'longmemes')
 # fixed daily posting times (eastern) = consistency. odd slots are sports edits
 SLOTS_ET = [6, 9, 12, 15, 18, 21]          # 6/day = yt quota (1600 units/upload, 10k/day)
-SLOT_KIND = {0: 'explain', 1: 'edit', 2: 'city', 3: 'memes', 4: 'edit', 5: 'edit'}   # city: cinematic city edit / gdp then vs now. edit: movie edits posted from the home pc (edit bank), cloud skips
+SLOT_KIND = {0: 'memes', 1: 'edit', 2: 'city', 3: 'sports', 4: 'edit', 5: 'edit'}   # 2026-12-31 user: no history/pop why-videos; memes, marvel edits (home pc), city, sports
 POP_SHARE = .6       # pop culture gets the views -> most explain slots
 QUICK_SHARE = 1.0    # meme slot: written one-joke 8s shorts only. llm-written comps were unfunny (2026-12-27)
 MAX_UPLOADS_PT_DAY = 6
@@ -135,14 +135,14 @@ def main():
         try: mp4 = meme.make_quick() if random.random() < QUICK_SHARE else meme.make()   # one-joke short / 8-meme comp
         except Exception: traceback.print_exc(); mp4 = None
         if mp4: meme.mark_made(); upload('memes', 'memes', kind='extra' if extra else ''); return
-        print('no meme comp -> why-video instead', flush=True); kind = 'explain'   # never leave the slot empty
+        print('no meme -> city edit instead', flush=True); kind = 'city'
     if kind == 'city':
         import city
         nm, _, fmt = (MODE[5:] if MODE.startswith('city:') else '').partition(':')
         try: mp4 = city.make(nm.strip() if nm.strip() in city.CITIES else None, fmt.strip() or None)
         except Exception: traceback.print_exc(); mp4 = None
         if mp4: upload(Path(mp4).stem, 'city', kind='extra' if extra else ''); return
-        print('no city video -> why-video instead', flush=True); kind = 'explain'
+        if not MODE.startswith('topic'): sys.exit('no city video made this run')   # no why-video fallback (user: memes/edits only)
     made = None
     if kind == 'topic':
         t0 = MODE[6:].strip(); todo = [t0]; cat = next((c for c, ts in auto.seeds().items() if t0 in ts), 'pop culture')
@@ -152,7 +152,7 @@ def main():
         cat = ('sports' if kind == 'sports' else 'pop culture' if kind == 'explain' and random.random() < POP_SHARE
                else stats.pick_cat([c for c in auto.FOCUS if c != 'sports'])[0])
         todo = auto.pick(2, cat)[:MAX_TOPICS]
-        for c2 in ['pop culture'] + [c for c in auto.FOCUS if c not in ('sports', cat)]:   # category used up -> next one
+        for c2 in ([] if kind == 'sports' else ['pop culture'] + [c for c in auto.FOCUS if c not in ('sports', cat)]):   # category used up -> next one
             if todo: break
             print(f'  no topics left in {cat} -> {c2}', flush=True); cat = c2; todo = auto.pick(2, cat)[:MAX_TOPICS]
     for t in todo:

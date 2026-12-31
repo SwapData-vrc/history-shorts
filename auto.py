@@ -122,7 +122,7 @@ def pick(n, cat=None):
             for t in rel: TOPIC_CAT[t] = w['cat']
             print(f"like hit: {w['title']} ({w['views']} views) -> " + ', '.join(rel[:3]))
     print(f'category: {cat} ({why})')
-    for c in [cat] + [x for x in order if x != cat] + [x for x in ('film', 'music', 'famous events', 'human impact', 'history') if x in cats and x not in order]:   # fall through if category used up (focus cats first)
+    for c in [cat] if cat == 'sports' else [cat] + [x for x in order if x != cat] + [x for x in ('film', 'music', 'famous events', 'human impact', 'history') if x in cats and x not in order]:   # fall through if category used up (focus cats first)
         pool = [t for t in cats.get(c, []) if t not in done]
         if c == 'niche': pool = random.sample(pool, min(30, len(pool)))
         if not pool: continue
