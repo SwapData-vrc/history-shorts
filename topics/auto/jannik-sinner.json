@@ -1,0 +1,72 @@
+{
+  "title": "Sinner's Skiing Roots #shorts",
+  "description": "Sinner's story began with giant slalom races at age seven. He traded skiing and football for tennis at 13, due to his build. His grandfather drove him to Tennis San Giorgio early, despite being the only child at his level.\n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+22%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Jannik Sinner 2025 US Open.jpg",
+      "width": 1920
+    },
+    "m1": {
+      "commons": "File:Jannik Sinner US Open 2025 (cropped).jpg",
+      "width": 1920
+    },
+    "m2": {
+      "commons": "File:Jannik Sinner vs Clément Tabur at the 2026 Roland Garros (220) (cropped).jpg",
+      "width": 1920
+    },
+    "m3": {
+      "commons": "File:Sinner MCM23 (8) (52883593853).jpg",
+      "width": 1920
+    },
+    "m4": {
+      "commons": "File:Sinner RG21 (59) (51376300983).jpg",
+      "width": 1920
+    },
+    "m5": {
+      "commons": "File:2018 Davis Cup Americas Zone - Uruguay vs Mexico - 06.webm",
+      "broll": true
+    },
+    "m6": {
+      "commons": "File:2018 Davis Cup Americas Zone - Uruguay vs Mexico - 05.webm",
+      "broll": true
+    }
+  },
+  "beats": [
+    {
+      "text": "A tennis superstar started skiing at age three. Seriously.",
+      "media": "m0"
+    },
+    {
+      "text": "Sinner's story began with [y:giant slalom races] at age seven.",
+      "media": "m1"
+    },
+    {
+      "text": "He traded skiing and football for tennis at [r:13], due to his build.",
+      "media": "m2"
+    },
+    {
+      "text": "His grandfather drove him to [y:Tennis San Giorgio] early, despite being the only child at his level.",
+      "media": "m3"
+    },
+    {
+      "text": "Follow for more [y:sports history].",
+      "media": "m5"
+    }
+  ],
+  "music_track": "Pixel Peeker Polka - faster",
+  "sources": [
+    "Jannik Sinner — Wikipedia: https://en.wikipedia.org/wiki/Jannik_Sinner"
+  ],
+  "renderer": "bold",
+  "style": "edit"
+}
