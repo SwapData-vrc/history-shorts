@@ -152,6 +152,9 @@ def main():
         cat = ('sports' if kind == 'sports' else 'pop culture' if kind == 'explain' and random.random() < POP_SHARE
                else stats.pick_cat([c for c in auto.FOCUS if c != 'sports'])[0])
         todo = auto.pick(2, cat)[:MAX_TOPICS]
+        for c2 in ['pop culture'] + [c for c in auto.FOCUS if c not in ('sports', cat)]:   # category used up -> next one
+            if todo: break
+            print(f'  no topics left in {cat} -> {c2}', flush=True); cat = c2; todo = auto.pick(2, cat)[:MAX_TOPICS]
     for t in todo:
         print('->', t, flush=True)
         style = 'classic' if kind == 'focus' else 'explain'
