@@ -1,0 +1,150 @@
+{
+  "title": "Rio: 1960 vs 2025 #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "cine",
+  "auto": true,
+  "category": "city",
+  "music": "library",
+  "music_track": "X-COOL!",
+  "music_alt": [
+    "Eternal Hope",
+    "Inspired",
+    "Dreams Become Real",
+    "Mesmerizing Galaxy"
+  ],
+  "media": {
+    "m0": {
+      "commons": "File:Aerial view of Urca and the bay, Rio de Janeiro, Brazil.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:Rio de Janeiro from an airplane 2017 04.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Panoramic view of Rio de Janeiro.jpg",
+      "width": 3840
+    },
+    "m3": {
+      "commons": "File:Aerial view of Rio de Janeiro bay and neighborhoods, Brazil.jpg",
+      "width": 3840
+    },
+    "m4": {
+      "commons": "File:Rio de Janeiro from an airplane 2017 06.jpg",
+      "width": 3840
+    },
+    "m5": {
+      "commons": "File:Rio de Janeiro from an airplane 2017 05.jpg",
+      "width": 3840
+    },
+    "m6": {
+      "commons": "File:Rio-panorama-Estadio.jpg",
+      "width": 3840
+    },
+    "m7": {
+      "commons": "File:Rio de Janeiro from an airplane 2017 07.jpg",
+      "width": 3840
+    },
+    "m8": {
+      "commons": "File:Panoramic of Praia do Leblon and Ipanema, Rio de Janeiro, Brazil.jpg",
+      "width": 3840
+    },
+    "m9": {
+      "commons": "File:View-Lagoon-RioDeJaneiro.jpg",
+      "width": 3840
+    },
+    "o0": {
+      "commons": "File:Portela, Carnaval do Rio de Janeiro, 1966.jpg",
+      "width": 1920
+    },
+    "o1": {
+      "commons": "File:1960 - Faculdade de Direito integra a Universidade Federal do Estado do Rio de Janeiro.jpg",
+      "width": 3840
+    },
+    "o2": {
+      "commons": "File:Salgueiro, Carnaval do Rio de Janeiro, 1966.jpg",
+      "width": 1920
+    }
+  },
+  "parts": [
+    {
+      "beats": 8,
+      "media": [
+        "o0",
+        "o1",
+        "o2"
+      ],
+      "bw": true,
+      "cut": 4,
+      "texts": [
+        {
+          "t": "Brazil GDP in 1960",
+          "kind": "label"
+        },
+        {
+          "t": "",
+          "kind": "num",
+          "v": 17030465539.3906,
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m0",
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "texts": [
+        {
+          "t": "Brazil GDP in 2025",
+          "kind": "label"
+        },
+        {
+          "t": "",
+          "kind": "num",
+          "v": 2279920092492.13,
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m4",
+        "m5",
+        "m6",
+        "m7"
+      ],
+      "texts": [
+        {
+          "t": "Rio",
+          "kind": "title"
+        },
+        {
+          "t": "The Marvelous City",
+          "kind": "sub",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 4,
+      "media": [
+        "m8",
+        "m9"
+      ],
+      "flash": false
+    }
+  ],
+  "description": "Brazil GDP: $17.0 billion in 1960, $2.3 trillion in 2025. World Bank, current US dollars (not adjusted for inflation).\n\nRio — The Marvelous City.\n\n#rio #cinematic #travel #citylife",
+  "sources": [
+    "World Bank, GDP (current US$) BRA: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=BR",
+    "Nicknames: Rio de Janeiro — Wikipedia: https://en.wikipedia.org/wiki/Rio_de_Janeiro"
+  ]
+}
