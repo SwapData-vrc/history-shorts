@@ -1,0 +1,108 @@
+{
+  "title": "POV: you finally made it to Cape Town #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "cine",
+  "auto": true,
+  "category": "city",
+  "music": "library",
+  "music_track": "X-COOL!",
+  "music_alt": [
+    "Eternal Hope",
+    "Lightless Dawn",
+    "Floating Cities",
+    "Dreams Become Real"
+  ],
+  "media": {
+    "m0": {
+      "commons": "File:Cape Town City DSC 3621.jpg",
+      "width": 3840
+    },
+    "m1": {
+      "commons": "File:View from Table Mountain, Cape Town, South Africa.jpg",
+      "width": 3840
+    },
+    "m2": {
+      "commons": "File:Aerial View of Cape Town (iau2305a).jpg",
+      "width": 3840
+    },
+    "m3": {
+      "commons": "File:Cape Town (ZA), Cape Peninsula National Park -- 2024 -- 3255+57+59+61+63+65.jpg",
+      "width": 3840
+    },
+    "m4": {
+      "commons": "File:Cape Town (ZA), Table Mountain -- 2024 -- 2762+64+66+68+70+72.jpg",
+      "width": 3840
+    },
+    "m5": {
+      "commons": "File:Cape Town (ZA), Table Mountain -- 2024 -- 2794+96+98+2800+01.jpg",
+      "width": 3840
+    },
+    "m6": {
+      "commons": "File:Cape Town panorama Lions Head 1.jpg",
+      "width": 3840
+    },
+    "m7": {
+      "commons": "File:At Cape Town (MP) 2018 288.jpg",
+      "width": 3840
+    },
+    "m8": {
+      "commons": "File:At Cape Town (MP) 2018 289.jpg",
+      "width": 3840
+    },
+    "m9": {
+      "commons": "File:Bathtub, Southern Sun Cape Sun hotel, Cape Town (P1050143-Pano).jpg",
+      "width": 1920
+    }
+  },
+  "parts": [
+    {
+      "beats": 8,
+      "media": [
+        "m0",
+        "m1",
+        "m2"
+      ],
+      "texts": [
+        {
+          "t": "POV: you finally made it to Cape Town",
+          "kind": "hook"
+        }
+      ]
+    },
+    {
+      "beats": 8,
+      "media": [
+        "m3",
+        "m4",
+        "m5",
+        "m6"
+      ],
+      "texts": [
+        {
+          "t": "Cape Town",
+          "kind": "title"
+        },
+        {
+          "t": "The Mother City",
+          "kind": "sub",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "beats": 4,
+      "media": [
+        "m7",
+        "m8"
+      ],
+      "flash": false
+    }
+  ],
+  "description": "Cape Town — The Mother City.\n\n#capetown #cinematic #travel #citylife",
+  "sources": [
+    "Nicknames: Cape Town — Wikipedia: https://en.wikipedia.org/wiki/Cape_Town"
+  ]
+}
