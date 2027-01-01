@@ -92,3 +92,4 @@ bank:Velcro
 bank:Barbie
 bank:Lego
 bank:Nintendo
+bank:Leaning Tower of Pisa

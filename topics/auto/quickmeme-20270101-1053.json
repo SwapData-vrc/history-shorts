@@ -1,0 +1,42 @@
+{
+  "title": "The builders when the tower started leaning before it was even finished #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Pixel Peeker Polka - faster",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Italy - Pisa - Leaning Tower.jpg",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "The builders when the tower started leaning before it was even finished",
+      "top": "The builders when the tower started leaning before it was even finished",
+      "media": "m0",
+      "hold": 3.12
+    },
+    {
+      "text": "The builders when the tower started leaning before it was even finished",
+      "top": "The builders when the tower started leaning before it was even finished",
+      "media": "m0",
+      "hold": 4.2,
+      "punch": true,
+      "ptext": "IT'S FINE. KEEP BUILDING.",
+      "stamp": "TRUE STORY",
+      "emoji": "1f605"
+    }
+  ],
+  "description": "True story: The tower began to lean during construction because of soft ground.\n\n#memes #history #funny",
+  "sources": [
+    "Leaning Tower of Pisa — Wikipedia: https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa"
+  ]
+}
