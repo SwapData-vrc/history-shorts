@@ -1,0 +1,68 @@
+{
+  "title": "Cruyff's Mother Cleaned Ajax Lockers #shorts",
+  "description": "He feared dying young, fueled by his father’s sudden death. His mother worked as a cleaner at Ajax, a surprising detail. The family’s economic hardship after his father’s death shaped his drive.\n\n#sports #football #tennis #sportshistory",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+22%",
+  "auto": true,
+  "category": "sports",
+  "music": "library",
+  "footer": "Source: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:From Cruyff to Pep to Xavi.webm"
+    },
+    "m1": {
+      "commons": "File:Johan Cruijff (1974).jpg",
+      "width": 1920
+    },
+    "m2": {
+      "commons": "File:2017 Johan Cruijff Vijfje.jpg",
+      "width": 3840
+    },
+    "m3": {
+      "commons": "File:2020 Johan Cruijff (Hans Jouta ) (4).jpg",
+      "width": 3840
+    },
+    "m4": {
+      "commons": "File:2021 Johan Cruyff Court, Molenwijk.jpg",
+      "width": 3840
+    },
+    "m5": {
+      "commons": "File:Ajax tegen ADO 2-1. Cruijff omspeelt drie ADO-verdedigers, Bestanddeelnr 921-3886.jpg",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Did you know Johan Cruyff’s mother [y:cleaned the lockers] at Ajax after his father died?",
+      "media": "m0"
+    },
+    {
+      "text": "He feared dying young, fueled by his father’s sudden death.",
+      "media": "m1"
+    },
+    {
+      "text": "His mother worked as a cleaner at Ajax, a surprising detail.",
+      "media": "m2"
+    },
+    {
+      "text": "The family’s economic hardship after his father’s death shaped his drive.",
+      "media": "m3"
+    },
+    {
+      "text": "Follow for more [y:sports history].",
+      "media": "m5"
+    }
+  ],
+  "music_track": "Hep Cats",
+  "sources": [
+    "Johan Cruyff — Wikipedia: https://en.wikipedia.org/wiki/Johan_Cruyff"
+  ],
+  "tag": "Johan Cruyff",
+  "renderer": "bold",
+  "style": "edit"
+}
