@@ -1,0 +1,42 @@
+{
+  "title": "Toyota before it made cars #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Pixel Peeker Polka - faster",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Headquarter of Toyota Motor Corporation 3.JPG",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Toyota before it made cars:",
+      "top": "Toyota before it made cars:",
+      "media": "m0",
+      "hold": 2.0
+    },
+    {
+      "text": "Toyota before it made cars:",
+      "top": "Toyota before it made cars:",
+      "media": "m0",
+      "hold": 3.8,
+      "punch": true,
+      "ptext": "WEAVING LOOMS",
+      "stamp": "TRUE STORY",
+      "emoji": "1f92f"
+    }
+  ],
+  "description": "True story: Toyota grew out of Toyota Industries, a maker of automatic looms.\n\n#memes #history #funny",
+  "sources": [
+    "Toyota — Wikipedia: https://en.wikipedia.org/wiki/Toyota"
+  ]
+}
