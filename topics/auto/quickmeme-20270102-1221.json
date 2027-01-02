@@ -1,0 +1,42 @@
+{
+  "title": "Lizzie Magie, 1904: I made this board game to show everyone that monopolies are bad #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Pixel Peeker Polka - faster",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:BoardGamePatentMagie.png",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Lizzie Magie, 1904: I made this board game to show everyone that monopolies are bad",
+      "top": "Lizzie Magie, 1904: I made this board game to show everyone that monopolies are bad",
+      "media": "m0",
+      "hold": 3.9000000000000004
+    },
+    {
+      "text": "Lizzie Magie, 1904: I made this board game to show everyone that monopolies are bad",
+      "top": "Lizzie Magie, 1904: I made this board game to show everyone that monopolies are bad",
+      "media": "m0",
+      "hold": 5.0,
+      "punch": true,
+      "ptext": "EVERYONE: ANYWAY I OWN THE WHOLE BOARD NOW",
+      "stamp": "TRUE STORY",
+      "emoji": "1f602"
+    }
+  ],
+  "description": "True story: Lizzie Magie created The Landlord's Game to show the problems of land monopolism.\n\n#memes #history #funny",
+  "sources": [
+    "The Landlord's Game — Wikipedia: https://en.wikipedia.org/wiki/The_Landlord's_Game"
+  ]
+}

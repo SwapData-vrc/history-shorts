@@ -97,3 +97,4 @@ bank:Pluto
 bank:Coca-Cola
 bank:Microwave oven
 bank:Eiffel Tower
+bank:The Landlord's Game
