@@ -94,3 +94,5 @@ bank:Lego
 bank:Nintendo
 bank:Leaning Tower of Pisa
 bank:Pluto
+bank:Coca-Cola
+bank:Microwave oven

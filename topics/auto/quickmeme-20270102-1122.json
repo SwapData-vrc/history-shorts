@@ -1,0 +1,42 @@
+{
+  "title": "Percy Spencer: why is the chocolate bar in my pocket melting? #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Sneaky Snitch",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Panasonic NN-SD69LS 20220410.jpg",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Percy Spencer: why is the chocolate bar in my pocket melting?",
+      "top": "Percy Spencer: why is the chocolate bar in my pocket melting?",
+      "media": "m0",
+      "hold": 2.8600000000000003
+    },
+    {
+      "text": "Percy Spencer: why is the chocolate bar in my pocket melting?",
+      "top": "Percy Spencer: why is the chocolate bar in my pocket melting?",
+      "media": "m0",
+      "hold": 4.4,
+      "punch": true,
+      "ptext": "ALSO PERCY: INVENTS THE MICROWAVE",
+      "stamp": "TRUE STORY",
+      "emoji": "1f92f"
+    }
+  ],
+  "description": "True story: Percy Spencer noticed a chocolate bar in his pocket melted while he worked near radar equipment.\n\n#memes #history #funny",
+  "sources": [
+    "Microwave oven — Wikipedia: https://en.wikipedia.org/wiki/Microwave_oven"
+  ]
+}
