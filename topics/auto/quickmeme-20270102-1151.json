@@ -1,0 +1,42 @@
+{
+  "title": "The Eiffel Tower was only supposed to stay up for 20 years #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Pixel Peeker Polka - faster",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Tour Eiffel Wikimedia Commons (cropped).jpg",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "The Eiffel Tower was only supposed to stay up for 20 years",
+      "top": "The Eiffel Tower was only supposed to stay up for 20 years",
+      "media": "m0",
+      "hold": 3.12
+    },
+    {
+      "text": "The Eiffel Tower was only supposed to stay up for 20 years",
+      "top": "The Eiffel Tower was only supposed to stay up for 20 years",
+      "media": "m0",
+      "hold": 4.6,
+      "punch": true,
+      "ptext": "THE EIFFEL TOWER, STILL STANDING THERE:",
+      "stamp": "TRUE STORY",
+      "emoji": "1f440"
+    }
+  ],
+  "description": "True story: The Eiffel Tower was given a permit to stand for 20 years.\n\n#memes #history #funny",
+  "sources": [
+    "Eiffel Tower — Wikipedia: https://en.wikipedia.org/wiki/Eiffel_Tower"
+  ]
+}
