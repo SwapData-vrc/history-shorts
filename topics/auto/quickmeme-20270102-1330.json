@@ -1,0 +1,42 @@
+{
+  "title": "Ferruccio Lamborghini: makes tractors #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Fluffing a Duck",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Lamborghini, Sant'Agata Bolognese, Bologna.jpg",
+      "width": 3840
+    }
+  },
+  "beats": [
+    {
+      "text": "Ferruccio Lamborghini: makes tractors",
+      "top": "Ferruccio Lamborghini: makes tractors",
+      "media": "m0",
+      "hold": 2.0
+    },
+    {
+      "text": "Ferruccio Lamborghini: makes tractors",
+      "top": "Ferruccio Lamborghini: makes tractors",
+      "media": "m0",
+      "hold": 4.4,
+      "punch": true,
+      "ptext": "ALSO FERRUCCIO: OK NOW SUPERCARS",
+      "stamp": "TRUE STORY",
+      "emoji": "1f92f"
+    }
+  ],
+  "description": "True story: Ferruccio Lamborghini made tractors before he founded the car company.\n\n#memes #history #funny",
+  "sources": [
+    "Lamborghini — Wikipedia: https://en.wikipedia.org/wiki/Lamborghini"
+  ]
+}

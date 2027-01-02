@@ -99,3 +99,5 @@ bank:Microwave oven
 bank:Eiffel Tower
 bank:The Landlord's Game
 bank:Toyota
+bank:Popsicle (brand)
+bank:Lamborghini
