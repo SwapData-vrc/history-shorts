@@ -1,0 +1,42 @@
+{
+  "title": "Pluto after being a planet since 1930, in 2006 #shorts",
+  "channel": {
+    "name": "Past Tense",
+    "handle": "@pasttense"
+  },
+  "renderer": "bold",
+  "style": "quick",
+  "auto": true,
+  "category": "memes",
+  "music": "library",
+  "music_track": "Monkeys Spinning Monkeys",
+  "footer": "Facts: Wikipedia",
+  "media": {
+    "m0": {
+      "commons": "File:Pluto in True Color - High-Res.png",
+      "width": 1920
+    }
+  },
+  "beats": [
+    {
+      "text": "Pluto after being a planet since 1930, in 2006:",
+      "top": "Pluto after being a planet since 1930, in 2006:",
+      "media": "m0",
+      "hold": 2.34
+    },
+    {
+      "text": "Pluto after being a planet since 1930, in 2006:",
+      "top": "Pluto after being a planet since 1930, in 2006:",
+      "media": "m0",
+      "hold": 4.4,
+      "punch": true,
+      "ptext": "A DWARF PLANET?? SINCE WHEN",
+      "stamp": "TRUE STORY",
+      "emoji": "1f62d"
+    }
+  ],
+  "description": "True story: Pluto was discovered in 1930 and reclassified as a dwarf planet in 2006.\n\n#memes #history #funny",
+  "sources": [
+    "Pluto — Wikipedia: https://en.wikipedia.org/wiki/Pluto"
+  ]
+}
